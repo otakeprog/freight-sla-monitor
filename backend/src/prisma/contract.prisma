@@ -1,0 +1,124 @@
+﻿generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum SlaStatus {
+  ON_TIME
+  AT_RISK
+  LATE
+  DELIVERED_LATE
+}
+
+enum DivergenceType {
+  NONE
+  CUBAGE_ERROR
+  WAITING_TIME
+  ADDRESS_ERROR
+  RESHIPMENT
+  RETURN
+  OTHER
+}
+
+model Carrier {
+  id           String          @id @default(cuid())
+  name         String
+  cnpj         String          @unique
+  serviceType  String          @default("FRACIONADO")
+  slaTargetPct Decimal         @default(95.00) @db.Decimal(5, 2)
+  active       Boolean         @default(true)
+  createdAt    DateTime        @default(now())
+
+  proposals    QuoteProposal[]
+  shipments    Shipment[]
+}
+
+model QuoteRequest {
+  id                 String          @id @default(cuid())
+  controlCode        String          @unique
+  customerName       String
+  originLocation     String
+  destinationZip     String
+  destinationCity    String?
+  volumesCount       Int
+  estimatedWeight    Decimal         @db.Decimal(10, 3)
+  estimatedCubageM3  Decimal?        @db.Decimal(10, 4)
+  cargoValue         Decimal         @db.Decimal(12, 2)
+  isSpecialRoundTrip Boolean         @default(false)
+  specialReason      String?
+  createdAt          DateTime        @default(now())
+
+  proposals          QuoteProposal[]
+  shipments          Shipment[]
+}
+
+model QuoteProposal {
+  id             String       @id @default(cuid())
+  quoteRequestId String
+  carrierId      String
+  quotedPrice    Decimal      @db.Decimal(12, 2)
+  deliveryDays   Int
+  modal          String       @default("RODOVIARIO")
+  isWinner       Boolean      @default(false)
+  notes          String?
+  createdAt      DateTime     @default(now())
+
+  quoteRequest   QuoteRequest @relation(fields: [quoteRequestId], references: [id], onDelete: Cascade)
+  carrier        Carrier      @relation(fields: [carrierId], references: [id])
+  shipments      Shipment[]
+}
+
+model Shipment {
+  id                  String          @id @default(cuid())
+  trackingCode        String          @unique
+  invoiceNumber       String?
+  quoteRequestId      String?
+  quoteProposalId     String?
+  carrierId           String
+  destinationZip      String
+  actualWeight        Decimal         @db.Decimal(10, 3)
+  actualCubageM3      Decimal?        @db.Decimal(10, 4)
+  quotedPrice         Decimal         @db.Decimal(12, 2)
+  shippedAt           DateTime
+  estimatedDeliveryAt DateTime
+  deliveredAt         DateTime?
+  returnedAt          DateTime?
+  slaStatus           SlaStatus       @default(ON_TIME)
+  createdAt           DateTime        @default(now())
+
+  quoteRequest        QuoteRequest?   @relation(fields: [quoteRequestId], references: [id])
+  quoteProposal       QuoteProposal?  @relation(fields: [quoteProposalId], references: [id])
+  carrier             Carrier         @relation(fields: [carrierId], references: [id])
+  events              ShipmentEvent[]
+  dacteAudit          DacteAudit?
+}
+
+model ShipmentEvent {
+  id          String   @id @default(cuid())
+  shipmentId  String
+  eventCode   String
+  description String
+  occurredAt  DateTime @default(now())
+  isException Boolean  @default(false)
+
+  shipment    Shipment @relation(fields: [shipmentId], references: [id], onDelete: Cascade)
+}
+
+model DacteAudit {
+  id             String         @id @default(cuid())
+  shipmentId     String         @unique
+  dacteNumber    String?
+  quotedPrice    Decimal        @db.Decimal(12, 2)
+  billedPrice    Decimal        @db.Decimal(12, 2)
+  difference     Decimal        @db.Decimal(12, 2)
+  divergenceType DivergenceType @default(NONE)
+  notes          String?
+  approvedForPay Boolean        @default(false)
+  auditedAt      DateTime       @default(now())
+
+  shipment       Shipment       @relation(fields: [shipmentId], references: [id], onDelete: Cascade)
+}

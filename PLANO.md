@@ -17,8 +17,8 @@
 * [x] Substituir dados operacionais por dados fictícios/genéricos no `frontend/src/App.tsx`.
 * [x] Configurar `.gitignore` e `README.md`.
 * [x] Realizar o primeiro envio (`git push`) do front-end para o repositório remoto.
-* [ ] Configurar suíte inicial de testes automatizados no front-end (`Vitest` + `React Testing Library`) e checagem de tipos (`tsc --noEmit`).
-* [ ] Configurar workflow de CI no Git (`.github/workflows/ci.yml`) e garantir `package-lock.json` / fallback de instalação para o passo `Instalar dependências` passar verde no GitHub Actions.
+* [x] Configurar suíte inicial de testes automatizados no front-end (`Vitest` + `React Testing Library`) e checagem de tipos (`tsc --noEmit`).
+* [x] Configurar workflow de CI no Git (`.github/workflows/ci.yml`) e garantir `package-lock.json` / fallback de instalação para o pipeline passar verde no GitHub Actions.
 
 ---
 
@@ -93,7 +93,7 @@
 
 | Etapa | Janela Estimada | Meta de Conclusão |
 | :--- | :--- | :--- |
-| **Fase 0** | Concluída / Em fechamento | Front-end limpo, CI verde no Git e versionado |
+| **Fase 0** | Concluída | Front-end limpo, CI verde no Git e versionado |
 | **Fase 1** | Semana 1 | Banco modelado (RBAC/permissões, operação, fiscal/DANFE, integrações) + seed |
 | **Fase 2** | Semanas 1–2 | Login, permissões granulares, CRUD, SLA e testes da API |
 | **Fase 3** | Semanas 2–3 | CEP, feriados, API transportadoras, e-mail padrão (Gmail/SMTP) e DANFE |

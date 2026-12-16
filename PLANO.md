@@ -10,13 +10,15 @@
 
 ---
 
-## Fase 0 — Base Limpa e Versionamento Inicial
+## Fase 0 — Base Limpa, Testes Iniciais e Versionamento
 
 * [x] Estruturar diretórios principais (`frontend/`, `backend/`, `docker-compose.yml`).
 * [x] Remover duplicidades de pastas (`torre-logistica/`) e estabilizar o servidor local do front-end.
 * [x] Substituir dados operacionais por dados fictícios/genéricos no `frontend/src/App.tsx`.
 * [x] Configurar `.gitignore` e `README.md`.
 * [x] Realizar o primeiro envio (`git push`) do front-end para o repositório remoto.
+* [ ] Configurar suíte inicial de testes automatizados no front-end (`Vitest` + `React Testing Library`) e checagem de tipos (`tsc --noEmit`).
+* [ ] Configurar workflow de CI no Git (`.github/workflows/ci.yml`) e garantir `package-lock.json` / fallback de instalação para o passo `Instalar dependências` passar verde no GitHub Actions.
 
 ---
 
@@ -44,11 +46,11 @@
 
 * [ ] Subir a base do `backend/` com variáveis de ambiente (`.env` e `.env.example`).
 * [ ] Implementar login, senha criptografada, sessão/token e middleware de autorização por **permissão granular** (não apenas por nome de cargo).
-* [ ] Implementar tela/endpoints de gestão de usuários e licenças (`ADM` definindo perfis e permissões granulares).
+* [ ] Implementar endpoints de gestão de usuários e licenças (`ADM` definindo perfis e permissões granulares).
 * [ ] Implementar CRUD completo de Transportadoras, Solicitantes/Vendedores, Clientes (`CNPJ ROSA`), Embalagens e Feriados.
 * [ ] Implementar fluxo de **Nova Cotação & Disparo** e **Monitoramento de Entregas** respeitando permissões e escopo do perfil (ex.: `VENDEDOR` abrindo cotação, vendo resultados e acompanhando suas entregas; `LOGISTICA` operando o fluxo completo).
 * [ ] Implementar cálculo de prazos/SLA (dias úteis/corridos, feriados, atrasos, entregas do dia e contagem regressiva).
-* [ ] Testar os endpoints e cenários de permissão (incluindo bloqueio de ações não autorizadas).
+* [ ] Escrever e rodar testes automatizados para regras de SLA, permissões granulares e endpoints do back-end.
 
 ---
 
@@ -60,6 +62,7 @@
 * [ ] Implementar **serviço padrão de e-mail** (iniciando com configuração Gmail/SMTP e estrutura extensível para outros provedores) para comunicação e envios automáticos, com registro de histórico.
 * [ ] Implementar **integração fiscal / captura automática de DANFE** (via API fiscal/consulta de NF-e/DANFE ou integração com o sistema emissor/XML/PDF) vinculando documentos à operação e tratando falhas.
 * [ ] Mapear e validar importação da planilha de controle (`CONTROLE DE COTACAO - 2026.xlsx`) mantendo arquivos reais fora do Git.
+* [ ] Cobrir integrações e importação com testes automatizados (usando mocks/fixtures para serviços externos).
 
 ---
 
@@ -72,6 +75,7 @@
 * [ ] Conectar **Visão Geral / KPIs**, **Nova Cotação & Disparo**, **Monitoramento de Entregas**, **Cadastros** e **Relatórios & Análises** à API real.
 * [ ] Integrar autopreenchimento de CEP, sincronização de feriados, visualização/download de DANFE e histórico de e-mails.
 * [ ] Adicionar estados de *loading*, feedback visual de sucesso, mensagens de erro claras e exportação CSV conectada aos dados persistidos.
+* [ ] Expandir testes de interface para cobrir fluxos por perfil e estados principais.
 
 ---
 
@@ -81,7 +85,7 @@
 * [ ] Testar subida limpa do ambiente com `docker compose up` e validar fluxo ponta a ponta.
 * [ ] Revisar segurança (senhas, tokens, credenciais de e-mail/API fiscal, CORS, validação de entrada e arquivos sensíveis).
 * [ ] Atualizar `README.md` com arquitetura, perfis/permissões, integrações e instruções de execução.
-* [ ] Realizar commit e `git push` da versão integrada.
+* [ ] Garantir que toda a suíte de testes e builds passe no pipeline do Git antes do fechamento da etapa e fazer `git push`.
 
 ---
 
@@ -89,9 +93,9 @@
 
 | Etapa | Janela Estimada | Meta de Conclusão |
 | :--- | :--- | :--- |
-| **Fase 0** | Concluída | Front-end limpo e versionado no Git |
+| **Fase 0** | Concluída / Em fechamento | Front-end limpo, CI verde no Git e versionado |
 | **Fase 1** | Semana 1 | Banco modelado (RBAC/permissões, operação, fiscal/DANFE, integrações) + seed |
-| **Fase 2** | Semanas 1–2 | Login, permissões granulares, CRUD e cálculo de SLA na API |
+| **Fase 2** | Semanas 1–2 | Login, permissões granulares, CRUD, SLA e testes da API |
 | **Fase 3** | Semanas 2–3 | CEP, feriados, API transportadoras, e-mail padrão (Gmail/SMTP) e DANFE |
 | **Fase 4** | Semanas 3–4 | Front-end integrado por permissão, persistente e com exportação CSV |
 | **Fase 5** | Semana 4 | `docker-compose.yml` rodando + `README.md` atualizado |

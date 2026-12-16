@@ -5,7 +5,6 @@ import {
   BarChart3,
   Building2,
   Calendar,
-  CheckCircle2,
   ChevronLeft,
   ChevronRight,
   ClipboardCheck,
@@ -19,7 +18,6 @@ import {
   FileSpreadsheet,
   Filter,
   LayoutDashboard,
-  Mail,
   MapPin,
   Package,
   Plus,
@@ -969,655 +967,248 @@ export function App() {
   ]);
   const [formProposals, setFormProposals] = useState<CarrierProposal[]>([
     { carrierCode: '1', carrierName: '1 - PROGRESSIVA', price: 245.0, days: 2 },
-    { carrierCode: '5', carrierName: '5 - TCE', price: 262.5, days: 2 },
-    { carrierCode: '7', carrierName: '7 - LOGGICA CARGAS', price: 238.9, days: 2 },
-    { carrierCode: '8', carrierName: '8 - AEXLOG', price: 289.0, days: 1 },
+    { carrierCode: '5', carrierName: '5 - TCE', price: 268.0, days: 2 },
+    { carrierCode: '7', carrierName: '7 - LOGGICA CARGAS', price: 239.0, days: 3 },
   ]);
-  const [formRenegotiation, setFormRenegotiation] = useState<string>('');
-  const [formWinner, setFormWinner] = useState<string>('7 - LOGGICA CARGAS');
 
-  // Gerador de E-mail
-  const [emailQuoteId, setEmailQuoteId] = useState<string>(INITIAL_QUOTES[3].id);
-  const [selectedCarrierCodes, setSelectedCarrierCodes] = useState<string[]>(['1', '2', '5', '7', '8']);
-  const [includeRequesterCopy, setIncludeRequesterCopy] = useState<boolean>(true);
-  const [copiedKey, setCopiedKey] = useState<string | null>(null);
+  // Estados de Gerador de E-mail de Cotação
+  const [emailQuoteId, setEmailQuoteId] = useState<string>(INITIAL_QUOTES[4].id);
+  const [selectedEmailCarriers, setSelectedEmailCarriers] = useState<string[]>([
+    '1',
+    '2',
+    '5',
+    '7',
+    '8',
+  ]);
+  const [copiedEmail, setCopiedEmail] = useState(false);
 
-  // Monitoramento & Drawer de Portal
-  const [activePortalDrawerQuoteId, setActivePortalDrawerQuoteId] = useState<string | null>(null);
-  const [visiblePasswords, setVisiblePasswords] = useState<Record<string, boolean>>({});
+  // Estados de Cadastro Rápido / Edição de Solicitante, Cliente, Caixa e Feriado
+  const [newRequesterName, setNewRequesterName] = useState('');
+  const [newRequesterEmail, setNewRequesterEmail] = useState('');
+  const [newRequesterSector, setNewRequesterSector] = useState('COMERCIAL');
+  const [newRequesterRole, setNewRequesterRole] = useState('ASS. COMERCIAL');
 
-  // Cadastros: Transportadoras
-  const [carrierSearch, setCarrierSearch] = useState('');
-  const [carrierStatusFilter, setCarrierStatusFilter] = useState<'ALL' | 'ACTIVE' | 'INACTIVE'>('ALL');
-  const [newCarrierCode, setNewCarrierCode] = useState('');
-  const [newCarrierName, setNewCarrierName] = useState('');
-  const [newCarrierEmails, setNewCarrierEmails] = useState('');
-  const [newCarrierPerson, setNewCarrierPerson] = useState('');
-  const [newCarrierContact, setNewCarrierContact] = useState('');
-  const [newCarrierTrackingUrl, setNewCarrierTrackingUrl] = useState('');
-  const [newCarrierLogin, setNewCarrierLogin] = useState('');
-  const [newCarrierPassword, setNewCarrierPassword] = useState('');
-  const [newCarrierHint, setNewCarrierHint] = useState('');
+  const [newClientCnpj, setNewClientCnpj] = useState('');
+  const [newClientName, setNewClientName] = useState('');
+  const [newClientCity, setNewClientCity] = useState('');
+  const [newClientUf, setNewClientUf] = useState('SP');
+  const [newClientNotes, setNewClientNotes] = useState('');
+  const [newClientRosa, setNewClientRosa] = useState(false);
+  const [newClientRosaProblem, setNewClientRosaProblem] = useState('FILA DE ESPERA NO RECEBIMENTO');
+  const [newClientRosaSolution, setNewClientRosaSolution] = useState('');
 
-  // Cadastros: Solicitantes / Vendedores
-  const [reqSearch, setReqSearch] = useState('');
-  const [reqName, setReqName] = useState('');
-  const [reqEmail, setReqEmail] = useState('');
-  const [reqSector, setReqSector] = useState('COMERCIAL');
-  const [reqCategory, setReqCategory] = useState('COMERCIAL A');
-  const [reqRoleTitle, setReqRoleTitle] = useState('ASS. COMERCIAL');
-
-  // Cadastros: Clientes & CNPJ ROSA
-  const [cliSearch, setCliSearch] = useState('');
-  const [cliCnpj, setCliCnpj] = useState('');
-  const [cliName, setCliName] = useState('');
-  const [cliUf, setCliUf] = useState('SP');
-  const [cliCity, setCliCity] = useState('');
-  const [cliNotes, setCliNotes] = useState('');
-  const [cliIsRosa, setCliIsRosa] = useState(false);
-  const [cliRosaProblem, setCliRosaProblem] = useState('FILA DE ESPERA NO RECEBIMENTO');
-  const [cliRosaSolution, setCliRosaSolution] = useState('');
-
-  // Cadastros: Caixas & Feriados
-  const [boxName, setBoxName] = useState('');
-  const [boxCode, setBoxCode] = useState('');
-  const [boxL, setBoxL] = useState('40');
-  const [boxC, setBoxC] = useState('30');
-  const [boxA, setBoxA] = useState('20');
-  const [boxWeight, setBoxWeight] = useState('1.2');
-  const [boxSupplier, setBoxSupplier] = useState('NETEMBALAGENS');
+  const [newBoxCode, setNewBoxCode] = useState('');
+  const [newBoxName, setNewBoxName] = useState('');
+  const [newBoxL, setNewBoxL] = useState(30);
+  const [newBoxW, setNewBoxW] = useState(20);
+  const [newBoxH, setNewBoxH] = useState(15);
+  const [newBoxWeight, setNewBoxWeight] = useState(0.5);
+  const [boxSupplier] = useState('NETEMBALAGENS');
 
   const [newHolidayDate, setNewHolidayDate] = useState('2026-07-09');
   const [newHolidayName, setNewHolidayName] = useState('Revolução Constitucionalista (SP)');
+  const [revealedPasswords, setRevealedPasswords] = useState<Record<string, boolean>>({});
 
-  // ============================================================================
-  // Helpers de Risco CNPJ ROSA, KPIs, SLA de Rotas e Relatórios
-  // ============================================================================
+  // Mapa rápido de CNPJs ROSA
+  const rosaByCnpj = useMemo(() => {
+    const map = new Map<string, ClientBuyerItem>();
+    clients.forEach((c) => {
+      if (c.isRosa) {
+        map.set(normalizeCnpj(c.cnpj), c);
+      }
+    });
+    return map;
+  }, [clients]);
 
-  const getLocalTodayIso = (): string => {
+  // Hoje em formato YYYY-MM-DD para cálculos operacionais diários
+  const todayIso = useMemo(() => {
     const now = new Date();
-    const year = now.getFullYear();
-    const month = String(now.getMonth() + 1).padStart(2, '0');
-    const day = String(now.getDate()).padStart(2, '0');
-    return `${year}-${month}-${day}`;
-  };
+    const y = now.getFullYear();
+    const m = String(now.getMonth() + 1).padStart(2, '0');
+    const d = String(now.getDate()).padStart(2, '0');
+    return `${y}-${m}-${d}`;
+  }, []);
 
-  const diffCalendarDaysFromToday = (isoDate: string | null): number | null => {
-    if (!isoDate) return null;
-    const todayIso = getLocalTodayIso();
-    const [ty, tm, td] = todayIso.split('-').map(Number);
-    const [ey, em, ed] = isoDate.split('-').map(Number);
-    if (!ty || !tm || !td || !ey || !em || !ed) return null;
-
-    const todayUtc = Date.UTC(ty, tm - 1, td);
-    const targetUtc = Date.UTC(ey, em - 1, ed);
-    return Math.round((targetUtc - todayUtc) / 86_400_000);
-  };
-
-  const findRosaAlert = (cnpj: string, customerName?: string): ClientBuyerItem | undefined => {
-    const cleanTarget = normalizeCnpj(cnpj);
-    return clients.find((c) => {
-      if (!c.isRosa) return false;
-      const sameCnpj = cleanTarget.length >= 11 && normalizeCnpj(c.cnpj) === cleanTarget;
-      const sameName =
-        customerName &&
-        customerName.trim().length > 4 &&
-        c.name.toUpperCase().includes(customerName.trim().toUpperCase());
-      return sameCnpj || Boolean(sameName);
-    });
-  };
-
-  const routeInsights = useMemo(() => {
-    const attentionQuotes: Array<{ quote: QuoteRecord; reasons: string[] }> = [];
-    const overdueInRoute: Array<{ quote: QuoteRecord; daysLate: number; expectedDate: string }> = [];
-    const dueToday: Array<{ quote: QuoteRecord; expectedDate: string }> = [];
-    const inRouteCountdown: Array<{
-      quote: QuoteRecord;
-      daysRemaining: number;
-      expectedDate: string;
-    }> = [];
-
-    quotes.forEach((q) => {
-      const isFinished = q.monitoringStatus === 'FINALIZADO';
+  // Lista enriquecida de cotações com cálculos
+  const enrichedQuotes = useMemo(() => {
+    return quotes.map((q) => {
+      const totalCubage = getTotalCubageM3(q.volumes);
+      const totalWeight = getTotalWeightKg(q.volumes);
       const expectedDate = calculateExpectedDeliveryDate(q.expeditionDate, q.deliveryDays, holidays);
-      const dayDelta = diffCalendarDaysFromToday(expectedDate);
+      const effectivePrice = getEffectiveQuotedPrice(q);
       const billingAudit = getBillingAudit(q);
-      const rosa = findRosaAlert(q.recipientCnpj, q.customerName) || findRosaAlert(q.senderCnpj);
+      const rosaMatch = rosaByCnpj.get(normalizeCnpj(q.recipientCnpj));
+      const validPrices = q.proposals
+        .filter((p) => p.price !== null && p.price > 0)
+        .map((p) => p.price as number);
+      const lowestPrice = validPrices.length > 0 ? Math.min(...validPrices) : null;
+      const highestPrice = validPrices.length > 0 ? Math.max(...validPrices) : null;
+      const savingsVsMax =
+        lowestPrice !== null && highestPrice !== null ? highestPrice - lowestPrice : 0;
 
-      const reasons: string[] = [];
-      if (!isFinished && q.monitoringStatus === 'sem saida') {
-        reasons.push('Sem expedição / saída');
-      }
-      if (!isFinished && q.monitoringStatus === 'COBRAR') {
-        reasons.push('Cobrança / pendência operacional');
-      }
-      if (billingAudit === 'NG') {
-        reasons.push('Divergência valor cobrado vs. cotado (NG)');
-      }
-      if (!isFinished && q.occurrenceCode !== null) {
-        const occ = OCCURRENCES.find((o) => o.code === q.occurrenceCode);
-        reasons.push(`Ocorrência #${q.occurrenceCode}${occ ? ` (${occ.nature})` : ''}`);
-      }
-      if (!isFinished && rosa) {
-        reasons.push(`Destino crítico (${rosa.rosaProblem})`);
-      }
-      if (!isFinished && dayDelta !== null && dayDelta < 0) {
-        reasons.push(`Atrasado há ${Math.abs(dayDelta)} dia(s)`);
-      }
+      const isActiveRoute =
+        q.deliveredFlag !== 'SIM' &&
+        q.monitoringStatus !== 'FINALIZADO' &&
+        q.monitoringStatus !== 'INVALIDO';
 
-      if (reasons.length > 0) {
-        attentionQuotes.push({ quote: q, reasons });
-      }
+      const isOverdue =
+        isActiveRoute && Boolean(expectedDate) && (expectedDate as string) < todayIso;
 
-      if (!isFinished && expectedDate && dayDelta !== null) {
-        if (dayDelta < 0) {
-          overdueInRoute.push({
-            quote: q,
-            daysLate: Math.abs(dayDelta),
-            expectedDate,
-          });
-        } else if (dayDelta === 0) {
-          dueToday.push({
-            quote: q,
-            expectedDate,
-          });
-        } else if (q.monitoringStatus === 'Em ROTA' || q.monitoringStatus === 'COBRAR') {
-          inRouteCountdown.push({
-            quote: q,
-            daysRemaining: dayDelta,
-            expectedDate,
-          });
+      const isDueToday =
+        isActiveRoute && Boolean(expectedDate) && (expectedDate as string) === todayIso;
+
+      let daysRemaining: number | null = null;
+      let daysOverdue: number | null = null;
+      if (isActiveRoute && expectedDate) {
+        const todayUtc = Date.parse(`${todayIso}T00:00:00Z`);
+        const expectedUtc = Date.parse(`${expectedDate}T00:00:00Z`);
+        const diffDays = Math.round((expectedUtc - todayUtc) / 86_400_000);
+        if (diffDays < 0) {
+          daysOverdue = Math.abs(diffDays);
+        } else {
+          daysRemaining = diffDays;
         }
-      } else if (!isFinished && q.monitoringStatus === 'Em ROTA' && !expectedDate) {
-        attentionQuotes.push({
-          quote: q,
-          reasons: ['Em rota sem data de expedição definida'],
-        });
       }
+
+      const needsAttention =
+        isOverdue ||
+        q.monitoringStatus === 'COBRAR' ||
+        q.monitoringStatus === 'sem saida' ||
+        billingAudit === 'NG' ||
+        Boolean(q.occurrenceCode);
+
+      return {
+        ...q,
+        totalCubage,
+        totalWeight,
+        expectedDate,
+        effectivePrice,
+        billingAudit,
+        rosaMatch,
+        lowestPrice,
+        highestPrice,
+        savingsVsMax,
+        isActiveRoute,
+        isOverdue,
+        isDueToday,
+        daysRemaining,
+        daysOverdue,
+        needsAttention,
+      };
     });
+  }, [quotes, holidays, rosaByCnpj, todayIso]);
 
-    overdueInRoute.sort((a, b) => b.daysLate - a.daysLate);
-    inRouteCountdown.sort((a, b) => a.daysRemaining - b.daysRemaining);
+  // Cotações filtradas
+  const filteredQuotes = useMemo(() => {
+    return enrichedQuotes.filter((q) => {
+      if (statusFilter !== 'ALL' && q.monitoringStatus !== statusFilter) return false;
+      if (onlyRosaFilter && !q.rosaMatch) return false;
+      if (!searchTerm.trim()) return true;
+      const term = searchTerm.toLowerCase();
+      return (
+        q.code.toLowerCase().includes(term) ||
+        q.customerName.toLowerCase().includes(term) ||
+        q.destinationCity.toLowerCase().includes(term) ||
+        q.destinationUf.toLowerCase().includes(term) ||
+        q.requester.toLowerCase().includes(term) ||
+        q.winnerCarrierName.toLowerCase().includes(term) ||
+        q.exitInvoiceNumber.toLowerCase().includes(term) ||
+        q.cteNumber.toLowerCase().includes(term) ||
+        q.cargoContent.toLowerCase().includes(term)
+      );
+    });
+  }, [enrichedQuotes, statusFilter, onlyRosaFilter, searchTerm]);
 
-    return {
-      attentionQuotes,
-      overdueInRoute,
-      dueToday,
-      inRouteCountdown,
-    };
-  }, [quotes, holidays, clients]);
+  // Listas de foco operacional para o Dashboard Principal
+  const attentionList = useMemo(
+    () => enrichedQuotes.filter((q) => q.needsAttention),
+    [enrichedQuotes]
+  );
 
+  const overdueRoutesList = useMemo(
+    () =>
+      enrichedQuotes
+        .filter((q) => q.isOverdue)
+        .sort((a, b) => (b.daysOverdue || 0) - (a.daysOverdue || 0)),
+    [enrichedQuotes]
+  );
+
+  const dueTodayRoutesList = useMemo(
+    () => enrichedQuotes.filter((q) => q.isDueToday),
+    [enrichedQuotes]
+  );
+
+  const activeCountdownRoutesList = useMemo(
+    () =>
+      enrichedQuotes
+        .filter((q) => q.isActiveRoute && !q.isOverdue && q.daysRemaining !== null)
+        .sort((a, b) => (a.daysRemaining || 0) - (b.daysRemaining || 0)),
+    [enrichedQuotes]
+  );
+
+  // Cotação selecionada para inspeção detalhada
+  const selectedQuote = useMemo(() => {
+    return (
+      enrichedQuotes.find((q) => q.id === selectedQuoteId) || enrichedQuotes[0] || null
+    );
+  }, [enrichedQuotes, selectedQuoteId]);
+
+  // KPIs consolidados
   const kpis = useMemo(() => {
-    const totalQuotes = quotes.length;
-    const inRoute = quotes.filter((q) => q.monitoringStatus === 'Em ROTA').length;
-    const toCharge = quotes.filter((q) => q.monitoringStatus === 'COBRAR').length;
-    const finished = quotes.filter((q) => q.monitoringStatus === 'FINALIZADO').length;
-    const noExit = quotes.filter((q) => q.monitoringStatus === 'sem saida').length;
+    const totalQuotes = enrichedQuotes.length;
+    const inRouteCount = enrichedQuotes.filter((q) => q.monitoringStatus === 'Em ROTA').length;
+    const cobrarCount = enrichedQuotes.filter((q) => q.monitoringStatus === 'COBRAR').length;
+    const noExitCount = enrichedQuotes.filter((q) => q.monitoringStatus === 'sem saida').length;
+    const finishedCount = enrichedQuotes.filter((q) => q.monitoringStatus === 'FINALIZADO').length;
+    const rosaAlertsCount = enrichedQuotes.filter((q) => Boolean(q.rosaMatch)).length;
+    const ngBillingCount = enrichedQuotes.filter((q) => q.billingAudit === 'NG').length;
 
-    const validFreightPairs = quotes
-      .map((q) => ({ freight: getEffectiveQuotedPrice(q), nf: q.invoiceValue }))
-      .filter((item): item is { freight: number; nf: number } => item.freight !== null && item.nf > 0);
-
-    const avgTaxaPct =
-      validFreightPairs.length > 0
-        ? validFreightPairs.reduce((acc, cur) => acc + (cur.freight / cur.nf) * 100, 0) /
-          validFreightPairs.length
-        : 0;
-
-    const totalQuotedSum = quotes.reduce((acc, q) => acc + (getEffectiveQuotedPrice(q) || 0), 0);
+    const totalQuotedSpend = enrichedQuotes.reduce(
+      (acc, q) => acc + (q.effectivePrice || 0),
+      0
+    );
+    const totalBilledSpend = enrichedQuotes.reduce(
+      (acc, q) => acc + (q.billedPrice || 0),
+      0
+    );
+    const totalCargoValue = enrichedQuotes.reduce((acc, q) => acc + (q.invoiceValue || 0), 0);
 
     return {
       totalQuotes,
-      inRoute,
-      toCharge,
-      finished,
-      noExit,
-      attentionCount: routeInsights.attentionQuotes.length,
-      overdueCount: routeInsights.overdueInRoute.length,
-      dueTodayCount: routeInsights.dueToday.length,
-      countdownCount: routeInsights.inRouteCountdown.length,
-      avgTaxaPct,
-      totalQuotedSum,
+      inRouteCount,
+      cobrarCount,
+      noExitCount,
+      finishedCount,
+      rosaAlertsCount,
+      ngBillingCount,
+      totalQuotedSpend,
+      totalBilledSpend,
+      totalCargoValue,
     };
-  }, [quotes, routeInsights]);
+  }, [enrichedQuotes]);
 
-  const filteredQuotes = useMemo(() => {
-    return quotes.filter((q) => {
-      if (statusFilter !== 'ALL' && q.monitoringStatus !== statusFilter) {
-        return false;
-      }
-      if (onlyRosaFilter) {
-        const hasRosa =
-          Boolean(findRosaAlert(q.recipientCnpj, q.customerName)) ||
-          Boolean(findRosaAlert(q.senderCnpj));
-        if (!hasRosa) return false;
-      }
-      if (searchTerm.trim()) {
-        const term = searchTerm.trim().toLowerCase();
-        const haystack = [
-          q.code,
-          q.requester,
-          q.customerName,
-          q.destinationCity,
-          q.destinationUf,
-          q.recipientCnpj,
-          q.senderCnpj,
-          q.cargoContent,
-          q.exitInvoiceNumber,
-          q.cteNumber,
-          q.winnerCarrierName,
-        ]
-          .join(' ')
-          .toLowerCase();
-        if (!haystack.includes(term)) return false;
-      }
-      return true;
-    });
-  }, [quotes, statusFilter, onlyRosaFilter, searchTerm, clients]);
-
-  const selectedQuote = useMemo(() => {
-    return (
-      filteredQuotes.find((q) => q.id === selectedQuoteId) ||
-      quotes.find((q) => q.id === selectedQuoteId) ||
-      filteredQuotes[0] ||
-      quotes[0] ||
-      null
-    );
-  }, [filteredQuotes, quotes, selectedQuoteId]);
-
-  const reportByRequester = useMemo(() => {
-    return requesters.map((req) => {
-      const reqQuotes = quotes.filter((q) => q.requester === req.name);
-      const finishedCount = reqQuotes.filter((q) => q.monitoringStatus === 'FINALIZADO').length;
-      const totalInvoice = reqQuotes.reduce((acc, q) => acc + (q.invoiceValue || 0), 0);
-      const totalFreight = reqQuotes.reduce((acc, q) => acc + (getEffectiveQuotedPrice(q) || 0), 0);
-      return {
-        requester: req.name,
-        sector: req.sector,
-        quotesCount: reqQuotes.length,
-        finishedCount,
-        totalInvoice,
-        totalFreight,
-      };
-    });
-  }, [requesters, quotes]);
-
-  const reportByCarrier = useMemo(() => {
-    return carriers.map((c) => {
-      let quotedTimes = 0;
-      let wonTimes = 0;
-      let totalWonFreight = 0;
-      const variances: number[] = [];
-
-      quotes.forEach((q) => {
-        const priced = q.proposals
-          .map((p) => p.price)
-          .filter((val): val is number => val !== null);
-        const minPrice = priced.length > 0 ? Math.min(...priced) : null;
-        const prop = q.proposals.find(
-          (p) => p.carrierCode === c.code || p.carrierName === c.name
-        );
-        if (prop && prop.price !== null) {
-          quotedTimes += 1;
-          if (minPrice !== null && minPrice > 0) {
-            variances.push(((prop.price - minPrice) / minPrice) * 100);
-          }
-        }
-        if (q.winnerCarrierName === c.name) {
-          wonTimes += 1;
-          totalWonFreight += getEffectiveQuotedPrice(q) || 0;
-        }
-      });
-
-      const avgVariance =
-        variances.length > 0
-          ? variances.reduce((acc, cur) => acc + cur, 0) / variances.length
-          : null;
-
-      return {
-        code: c.code,
-        name: c.name,
-        quotedTimes,
-        wonTimes,
-        winRatePct: quotedTimes > 0 ? (wonTimes / quotedTimes) * 100 : 0,
-        avgVariancePct: avgVariance,
-        totalWonFreight,
-      };
-    });
-  }, [carriers, quotes]);
-
-  const varianceBands = useMemo(() => {
-    const bands = [
-      { label: '🟢 Competitivo (≤ +10% do menor)', count: 0, tone: 'bg-emerald-100 text-emerald-800' },
-      { label: '🟡 Moderado (+10% a +25%)', count: 0, tone: 'bg-amber-100 text-amber-800' },
-      { label: '🟠 Elevado (+25% a +50%)', count: 0, tone: 'bg-orange-100 text-orange-800' },
-      { label: '🔴 Crítico (> +50% acima)', count: 0, tone: 'bg-rose-100 text-rose-800' },
-    ];
-
-    quotes.forEach((q) => {
-      const priced = q.proposals
-        .map((p) => p.price)
-        .filter((val): val is number => val !== null);
-      if (priced.length < 2) return;
-      const minVal = Math.min(...priced);
-      if (minVal <= 0) return;
-
-      q.proposals.forEach((p) => {
-        if (p.price === null || p.price === minVal) return;
-        const pct = ((p.price - minVal) / minVal) * 100;
-        if (pct <= 10) bands[0].count += 1;
-        else if (pct <= 25) bands[1].count += 1;
-        else if (pct <= 50) bands[2].count += 1;
-        else bands[3].count += 1;
-      });
-    });
-
-    const totalComparisons = bands.reduce((acc, b) => acc + b.count, 0);
-    return bands.map((b) => ({
-      ...b,
-      sharePct: totalComparisons > 0 ? (b.count / totalComparisons) * 100 : 0,
-    }));
-  }, [quotes]);
-
-  const exportReportCsv = () => {
-    const lines = [
-      ['Cotacao', 'Data', 'Solicitante', 'Cliente', 'UF', 'Cidade', 'Preferencia', 'Vencedora', 'Valor_Frete', 'Status'].join(';'),
-      ...quotes.map((q) =>
-        [
-          q.code,
-          q.requestDate,
-          q.requester,
-          `"${q.customerName.replace(/"/g, '""')}"`,
-          q.destinationUf,
-          `"${q.destinationCity.replace(/"/g, '""')}"`,
-          q.preference,
-          `"${q.winnerCarrierName.replace(/"/g, '""')}"`,
-          (getEffectiveQuotedPrice(q) ?? 0).toFixed(2).replace('.', ','),
-          q.monitoringStatus,
-        ].join(';')
-      ),
-    ];
-
-    const blob = new Blob([`\uFEFF${lines.join('\n')}`], {
-      type: 'text/csv;charset=utf-8;',
-    });
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement('a');
-    link.href = url;
-    link.setAttribute('download', 'relatorio-cotacoes-sla-2026.csv');
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
-    URL.revokeObjectURL(url);
-  };
-
-  // ============================================================================
-  // Ações de Cotação (Criar / Editar)
-  // ============================================================================
-
-  const openNewQuoteModal = () => {
-    const nextNum = String(quotes.length + 1).padStart(4, '0');
-    setEditingQuoteId(null);
-    setFormCode(`26/${nextNum}`);
-    setFormRequestDate('2026-01-14');
-    setFormRequester(requesters[0]?.name || 'ALINE');
-    setFormPaymentMode('REMETENTE (CIF)');
-    setFormSenderCnpj('65.482.309/0001-00');
-    setFormRecipientCnpj('52.956.901/0001-55');
-    setFormOriginCity('SÃO PAULO');
-    setFormOriginUf('SP');
-    setFormDestCity('ATIBAIA');
-    setFormDestUf('SP');
-    setFormCustomerName('HOSPITAL NOVO ATIBAIA');
-    setFormPreference('PREÇO');
-    setFormInvoiceValue(15400);
-    setFormCargoContent('02 - TRANSDUTORES DOPPLER + CABOS');
-    setFormBoxType(boxes[0]?.name || 'Caixa de Papelão');
-    setFormCarrierNote('CONFIRMAR HORÁRIO DE RECEBIMENTO NO SETOR CLÍNICO');
-    setFormDeliveryDays(2);
-    setFormModal('RODOVIÁRIO');
-    setFormExpeditionDate('2026-01-15');
-    setFormVolumes([{ id: `fv-${Date.now()}`, lengthCm: 36, widthCm: 25, heightCm: 18, weightKg: 3.2 }]);
-    setFormProposals([
-      { carrierCode: '1', carrierName: '1 - PROGRESSIVA', price: 245.0, days: 2 },
-      { carrierCode: '5', carrierName: '5 - TCE', price: 262.5, days: 2 },
-      { carrierCode: '7', carrierName: '7 - LOGGICA CARGAS', price: 238.9, days: 2 },
-      { carrierCode: '8', carrierName: '8 - AEXLOG', price: 289.0, days: 1 },
-    ]);
-    setFormRenegotiation('');
-    setFormWinner('7 - LOGGICA CARGAS');
-    setIsQuoteModalOpen(true);
-  };
-
-  const openEditQuoteModal = (q: QuoteRecord) => {
-    setEditingQuoteId(q.id);
-    setFormCode(q.code);
-    setFormRequestDate(q.requestDate);
-    setFormRequester(q.requester);
-    setFormPaymentMode(q.paymentMode);
-    setFormSenderCnpj(q.senderCnpj);
-    setFormRecipientCnpj(q.recipientCnpj);
-    setFormOriginCity(q.originCity);
-    setFormOriginUf(q.originUf);
-    setFormDestCity(q.destinationCity);
-    setFormDestUf(q.destinationUf);
-    setFormCustomerName(q.customerName);
-    setFormPreference(q.preference);
-    setFormInvoiceValue(q.invoiceValue);
-    setFormCargoContent(q.cargoContent);
-    setFormBoxType(q.boxType);
-    setFormCarrierNote(q.carrierNote);
-    setFormDeliveryDays(q.deliveryDays);
-    setFormModal(q.modal);
-    setFormExpeditionDate(q.expeditionDate || '');
-    setFormVolumes(q.volumes.map((v) => ({ ...v })));
-    setFormProposals(q.proposals.map((p) => ({ ...p })));
-    setFormRenegotiation(q.renegotiationPrice !== null ? String(q.renegotiationPrice) : '');
-    setFormWinner(q.winnerCarrierName);
-    setIsQuoteModalOpen(true);
-  };
-
-  const handleSaveQuote = (e: React.FormEvent) => {
-    e.preventDefault();
-    const solObj = requesters.find((s) => s.name === formRequester);
-    const parsedReneg = formRenegotiation.trim() === '' ? null : Number(formRenegotiation);
-    const expDate = formExpeditionDate.trim() === '' ? null : formExpeditionDate;
-
-    if (editingQuoteId) {
-      setQuotes((prev) =>
-        prev.map((q) => {
-          if (q.id !== editingQuoteId) return q;
-          return {
-            ...q,
-            code: formCode,
-            requestDate: formRequestDate,
-            requester: formRequester,
-            requesterEmail: solObj?.email || q.requesterEmail,
-            paymentMode: formPaymentMode,
-            senderCnpj: formSenderCnpj,
-            recipientCnpj: formRecipientCnpj,
-            originCity: formOriginCity,
-            originUf: formOriginUf,
-            destinationCity: formDestCity,
-            destinationUf: formDestUf,
-            customerName: formCustomerName,
-            preference: formPreference,
-            invoiceValue: Number(formInvoiceValue) || 0,
-            cargoContent: formCargoContent,
-            boxType: formBoxType,
-            carrierNote: formCarrierNote,
-            volumes: formVolumes,
-            proposals: formProposals,
-            renegotiationPrice: parsedReneg,
-            winnerCarrierName: formWinner,
-            modal: formModal,
-            deliveryDays: Number(formDeliveryDays) || 1,
-            expeditionDate: expDate,
-            monitoringStatus:
-              q.monitoringStatus === 'FINALIZADO'
-                ? 'FINALIZADO'
-                : expDate
-                ? 'Em ROTA'
-                : 'sem saida',
-          };
-        })
-      );
-      setSelectedQuoteId(editingQuoteId);
-    } else {
-      const newId = `q-${Date.now()}`;
-      const created: QuoteRecord = {
-        id: newId,
-        code: formCode,
-        requestDate: formRequestDate,
-        requester: formRequester,
-        requesterEmail: solObj?.email || 'comercial@panamedical.com.br',
-        paymentMode: formPaymentMode,
-        senderCnpj: formSenderCnpj,
-        recipientCnpj: formRecipientCnpj,
-        originCity: formOriginCity,
-        originUf: formOriginUf,
-        destinationCity: formDestCity,
-        destinationUf: formDestUf,
-        customerName: formCustomerName,
-        preference: formPreference,
-        invoiceValue: Number(formInvoiceValue) || 0,
-        cargoContent: formCargoContent,
-        boxType: formBoxType,
-        carrierNote: formCarrierNote,
-        volumes: formVolumes,
-        proposals: formProposals,
-        renegotiationPrice: parsedReneg,
-        winnerCarrierName: formWinner,
-        modal: formModal,
-        deliveryDays: Number(formDeliveryDays) || 1,
-        expeditionDate: expDate,
-        exitInvoiceNumber: '',
-        cteNumber: '',
-        billedPrice: null,
-        monitoringStatus: expDate ? 'Em ROTA' : 'sem saida',
-        deliveredFlag: 'NÃO',
-        occurrenceCode: null,
-        occurrenceDetail: '',
-      };
-      setQuotes((prev) => [created, ...prev]);
-      setSelectedQuoteId(newId);
-      setEmailQuoteId(newId);
-    }
-
-    setIsQuoteModalOpen(false);
-  };
-
-  // ============================================================================
-  // Gerador de E-mail (DADOS PARA E-MAL)
-  // ============================================================================
-
-  const emailQuote = useMemo(
-    () => quotes.find((q) => q.id === emailQuoteId) || quotes[0],
-    [quotes, emailQuoteId]
-  );
-
-  const selectedCarriersObj = useMemo(
-    () => carriers.filter((c) => c.active && selectedCarrierCodes.includes(c.code)),
-    [carriers, selectedCarrierCodes]
-  );
-
-  const emailToRecipients = useMemo(() => {
-    const carrierEmails = selectedCarriersObj.map((c) => c.defaultEmails).join(';');
-    if (includeRequesterCopy && emailQuote?.requesterEmail) {
-      return `${carrierEmails};${emailQuote.requesterEmail}`;
-    }
-    return carrierEmails;
-  }, [selectedCarriersObj, includeRequesterCopy, emailQuote]);
-
-  const emailSubject = useMemo(() => {
-    if (!emailQuote) return '';
-    const modeShort = emailQuote.paymentMode.includes('FOB') ? 'FOB' : 'CIF';
-    return `COTAÇÃO - ${modeShort} - ${emailQuote.code} - ${emailQuote.originCity} - ${emailQuote.originUf} → ${emailQuote.destinationCity} - ${emailQuote.destinationUf}`;
-  }, [emailQuote]);
-
-  const emailBody = useMemo(() => {
-    if (!emailQuote) return '';
-    const payerCnpj = emailQuote.paymentMode.includes('FOB')
-      ? emailQuote.recipientCnpj
-      : emailQuote.senderCnpj;
-
-    const volumesLines = emailQuote.volumes
-      .map((v, idx) => {
-        const m3 = getVolumeCubageM3(v).toFixed(4);
-        return `• Volume ${idx + 1}: ${v.lengthCm}C x ${v.widthCm}L x ${v.heightCm}A cm | Peso: ${v.weightKg} kg (${m3} m³)`;
-      })
-      .join('\n');
-
-    const totalVol = emailQuote.volumes.length;
-    const totalWeight = getTotalWeightKg(emailQuote.volumes).toFixed(2);
-    const totalCubage = getTotalCubageM3(emailQuote.volumes).toFixed(4);
-    const rosaAlert = findRosaAlert(emailQuote.recipientCnpj, emailQuote.customerName);
-
-    return [
-      `Prezados,`,
-      ``,
-      `Solicitamos cotação de frete (${emailQuote.paymentMode}) conforme dados abaixo:`,
-      `• Código de Controle: ${emailQuote.code}`,
-      `• Trecho: ${emailQuote.originCity} - ${emailQuote.originUf} → ${emailQuote.destinationCity} - ${emailQuote.destinationUf}`,
-      `• Destinatário / Cliente: ${emailQuote.customerName}`,
-      `• CNPJ Tomador: ${payerCnpj}`,
-      `• CNPJ Remetente: ${emailQuote.senderCnpj}`,
-      `• CNPJ Destinatário: ${emailQuote.recipientCnpj}`,
-      `• Preferência: ${emailQuote.preference}`,
-      `• Valor aproximado da NF: ${formatCurrencyBrl(emailQuote.invoiceValue)}`,
-      `• Tipo de mercadoria: ${emailQuote.cargoContent}`,
-      `• Tipo de embalagem: ${emailQuote.boxType}`,
-      `• Total de Volumes / Peso / Cubagem: ${totalVol} vol(s) | ${totalWeight} kg | ${totalCubage} m³`,
-      ``,
-      `Dimensões e Pesos por Volume:`,
-      volumesLines,
-      ``,
-      `Observação ao Transportador: ${emailQuote.carrierNote || 'N/A'}`,
-      rosaAlert
-        ? `⚠️ ATENÇÃO (CNPJ ROSA): ${rosaAlert.rosaProblem} — ${rosaAlert.rosaSolution}`
-        : ``,
-      ``,
-      `Solicitante: ${emailQuote.requester} (${emailQuote.requesterEmail})`,
-    ]
-      .filter((line) => line !== undefined)
-      .join('\n');
-  }, [emailQuote, clients]);
-
-  const copyText = async (text: string, key: string) => {
-    try {
-      await navigator.clipboard.writeText(text);
-    } catch {
-      // Fallback silencioso caso o navegador bloqueie clipboard em iframe
-    }
-    setCopiedKey(key);
-    setTimeout(() => setCopiedKey(null), 1800);
-  };
-
-  const updateQuoteField = <K extends keyof QuoteRecord>(
-    quoteId: string,
-    field: K,
-    value: QuoteRecord[K]
-  ) => {
-    setQuotes((prev) => prev.map((q) => (q.id === quoteId ? { ...q, [field]: value } : q)));
-  };
-
-  const selectedRosaInForm = findRosaAlert(formRecipientCnpj, formCustomerName);
-  const portalDrawerQuote = quotes.find((q) => q.id === activePortalDrawerQuoteId) || null;
-
+  // Itens do menu lateral agrupados por área funcional
   const navGroups: Array<{
     title: string;
-    items: Array<{ id: NavSectionId; label: string; icon: React.ComponentType<{ className?: string }>; badge?: number }>;
+    items: Array<{
+      id: NavSectionId;
+      label: string;
+      icon: React.ComponentType<{ className?: string }>;
+      badge?: string;
+      badgeTone?: 'amber' | 'rose' | 'indigo';
+    }>;
   }> = [
     {
       title: 'Operação',
       items: [
         { id: 'overview', label: 'Visão Geral / KPIs', icon: LayoutDashboard },
-        { id: 'quote-email', label: 'Nova Cotação & Disparo', icon: FileSpreadsheet },
+        { id: 'quote-email', label: 'Nova Cotação & Disparo', icon: Send },
         {
           id: 'monitoring',
           label: 'Monitoramento de Entregas',
           icon: ClipboardCheck,
-          badge: kpis.inRoute + kpis.toCharge,
+          badge: String(kpis.inRouteCount + kpis.cobrarCount + kpis.noExitCount),
+          badgeTone: 'amber',
         },
       ],
     },
@@ -1630,7 +1221,8 @@ export function App() {
           id: 'clients',
           label: 'Clientes & CNPJ ROSA',
           icon: ShieldAlert,
-          badge: clients.filter((c) => c.isRosa).length,
+          badge: String(clients.filter((c) => c.isRosa).length),
+          badgeTone: 'rose',
         },
         { id: 'boxes-holidays', label: 'Caixas & Feriados', icon: Package },
       ],
@@ -1641,43 +1233,450 @@ export function App() {
     },
   ];
 
-  const activeNavLabel =
-    navGroups.flatMap((g) => g.items).find((item) => item.id === activeNav)?.label ||
-    'Visão Geral / KPIs';
+  // Cotação selecionada para gerar e-mail às transportadoras
+  const emailQuote = useMemo(() => {
+    return quotes.find((q) => q.id === emailQuoteId) || quotes[0];
+  }, [quotes, emailQuoteId]);
 
-  const selectNav = (id: NavSectionId) => {
-    setActiveNav(id);
-    setMobileMenuOpen(false);
-  };
+  const emailClientRosa = useMemo(() => {
+    if (!emailQuote) return undefined;
+    return rosaByCnpj.get(normalizeCnpj(emailQuote.recipientCnpj));
+  }, [emailQuote, rosaByCnpj]);
+
+  const generatedEmailText = useMemo(() => {
+    if (!emailQuote) return '';
+    const totalCub = getTotalCubageM3(emailQuote.volumes);
+    const totalKg = getTotalWeightKg(emailQuote.volumes);
+    const volLines = emailQuote.volumes
+      .map(
+        (v, idx) =>
+          `  • Vol ${idx + 1}: ${v.lengthCm}cm (C) x ${v.widthCm}cm (L) x ${v.heightCm}cm (A) | Peso: ${v.weightKg} kg | Cubagem: ${getVolumeCubageM3(
+            v
+          ).toFixed(4)} m³`
+      )
+      .join('\n');
+
+    const chosenCarriers = carriers.filter((c) => selectedEmailCarriers.includes(c.code));
+    const toEmails = chosenCarriers.map((c) => c.defaultEmails).join('; ');
+
+    return [
+      `PARA (Transportadoras): ${toEmails || 'Selecione ao menos uma transportadora'}`,
+      `CC: ${emailQuote.requesterEmail}; logistica@empresa.com.br`,
+      `ASSUNTO: COTAÇÃO DE FRETE [${emailQuote.code}] - ${emailQuote.destinationCity}/${emailQuote.destinationUf} - ${emailQuote.paymentMode}`,
+      ``,
+      `Prezados, bom dia / boa tarde.`,
+      `Solicitamos cotação de frete (${emailQuote.modal}) conforme dados abaixo:`,
+      ``,
+      `• Cotação: ${emailQuote.code} | Data: ${formatDateBr(emailQuote.requestDate)}`,
+      `• Solicitante: ${emailQuote.requester} (${emailQuote.requesterEmail})`,
+      `• Modalidade: ${emailQuote.paymentMode}`,
+      `• Origem: ${emailQuote.originCity}/${emailQuote.originUf} (CNPJ: ${emailQuote.senderCnpj})`,
+      `• Destino: ${emailQuote.customerName} — ${emailQuote.destinationCity}/${emailQuote.destinationUf} (CNPJ: ${emailQuote.recipientCnpj})`,
+      `• Preferência: ${emailQuote.preference} | Valor da NF: ${formatCurrencyBrl(emailQuote.invoiceValue)}`,
+      `• Mercadoria / Conteúdo: ${emailQuote.cargoContent}`,
+      `• Embalagem Referência: ${emailQuote.boxType}`,
+      `• Volumes (${emailQuote.volumes.length} vol | Peso Total: ${totalKg.toFixed(
+        2
+      )} kg | Cubagem Total: ${totalCub.toFixed(4)} m³):`,
+      volLines,
+      emailQuote.carrierNote ? `• Observações Operacionais: ${emailQuote.carrierNote}` : '',
+      emailClientRosa
+        ? `⚠️ ATENÇÃO CNPJ ROSA (${emailClientRosa.rosaProblem}): ${emailClientRosa.rosaSolution}`
+        : '',
+      ``,
+      `Favor informar: VALOR DO FRETE (R$), PRAZO DE ENTREGA (dias úteis) e validade da cotação.`,
+      `Atenciosamente,`,
+      `Logística / Torre de Controle`,
+    ]
+      .filter(Boolean)
+      .join('\n');
+  }, [emailQuote, carriers, selectedEmailCarriers, emailClientRosa]);
+
+  // ==========================================================================
+  // Ações de Manipulação de Cotações, Cadastros e Exportação CSV
+  // ==========================================================================
+
+  function openNewQuoteModal() {
+    const nextNum = String(quotes.length + 1).padStart(4, '0');
+    setEditingQuoteId(null);
+    setFormCode(`26/${nextNum}`);
+    setFormRequestDate('2026-01-14');
+    setFormRequester('ALINE');
+    setFormPaymentMode('REMETENTE (CIF)');
+    setFormSenderCnpj('65.482.309/0001-00');
+    setFormRecipientCnpj('52.956.901/0001-55');
+    setFormOriginCity('SÃO PAULO');
+    setFormOriginUf('SP');
+    setFormDestCity('ATIBAIA');
+    setFormDestUf('SP');
+    setFormCustomerName('HOSPITAL NOVO ATIBAIA');
+    setFormPreference('PREÇO');
+    setFormInvoiceValue(12500);
+    setFormCargoContent('01 - EQUIPAMENTO MÉDICO + ACESSÓRIOS');
+    setFormBoxType('Caixa de Papelão');
+    setFormCarrierNote('CONFIRMAR HORÁRIO DE RECEBIMENTO');
+    setFormDeliveryDays(2);
+    setFormModal('RODOVIÁRIO');
+    setFormExpeditionDate('2026-01-15');
+    setFormVolumes([{ id: `fv-${Date.now()}`, lengthCm: 40, widthCm: 30, heightCm: 20, weightKg: 4.5 }]);
+    setFormProposals([
+      { carrierCode: '1', carrierName: '1 - PROGRESSIVA', price: 220.0, days: 2 },
+      { carrierCode: '5', carrierName: '5 - TCE', price: 240.0, days: 2 },
+      { carrierCode: '7', carrierName: '7 - LOGGICA CARGAS', price: 215.0, days: 3 },
+    ]);
+    setIsQuoteModalOpen(true);
+  }
+
+  function openEditQuoteModal(quote: QuoteRecord) {
+    setEditingQuoteId(quote.id);
+    setFormCode(quote.code);
+    setFormRequestDate(quote.requestDate);
+    setFormRequester(quote.requester);
+    setFormPaymentMode(quote.paymentMode);
+    setFormSenderCnpj(quote.senderCnpj);
+    setFormRecipientCnpj(quote.recipientCnpj);
+    setFormOriginCity(quote.originCity);
+    setFormOriginUf(quote.originUf);
+    setFormDestCity(quote.destinationCity);
+    setFormDestUf(quote.destinationUf);
+    setFormCustomerName(quote.customerName);
+    setFormPreference(quote.preference);
+    setFormInvoiceValue(quote.invoiceValue);
+    setFormCargoContent(quote.cargoContent);
+    setFormBoxType(quote.boxType);
+    setFormCarrierNote(quote.carrierNote);
+    setFormDeliveryDays(quote.deliveryDays);
+    setFormModal(quote.modal);
+    setFormExpeditionDate(quote.expeditionDate || '');
+    setFormVolumes(quote.volumes.map((v) => ({ ...v })));
+    setFormProposals(quote.proposals.map((p) => ({ ...p })));
+    setIsQuoteModalOpen(true);
+  }
+
+  function handleSaveQuote(e: React.FormEvent) {
+    e.preventDefault();
+    const requesterObj = requesters.find((r) => r.name === formRequester);
+    const validProposals = formProposals.filter((p) => p.price !== null && p.price > 0);
+    const bestProposal =
+      validProposals.length > 0
+        ? [...validProposals].sort((a, b) => (a.price as number) - (b.price as number))[0]
+        : null;
+
+    if (editingQuoteId) {
+      setQuotes((prev) =>
+        prev.map((q) => {
+          if (q.id !== editingQuoteId) return q;
+          return {
+            ...q,
+            code: formCode.trim() || q.code,
+            requestDate: formRequestDate,
+            requester: formRequester,
+            requesterEmail: requesterObj?.email || q.requesterEmail,
+            paymentMode: formPaymentMode,
+            senderCnpj: formSenderCnpj,
+            recipientCnpj: formRecipientCnpj,
+            originCity: formOriginCity.toUpperCase(),
+            originUf: formOriginUf.toUpperCase(),
+            destinationCity: formDestCity.toUpperCase(),
+            destinationUf: formDestUf.toUpperCase(),
+            customerName: formCustomerName.toUpperCase(),
+            preference: formPreference,
+            invoiceValue: Number(formInvoiceValue) || 0,
+            cargoContent: formCargoContent,
+            boxType: formBoxType,
+            carrierNote: formCarrierNote,
+            deliveryDays: Number(formDeliveryDays) || 1,
+            modal: formModal,
+            expeditionDate: formExpeditionDate ? formExpeditionDate : null,
+            volumes: formVolumes,
+            proposals: formProposals,
+            winnerCarrierName: bestProposal ? bestProposal.carrierName : q.winnerCarrierName,
+          };
+        })
+      );
+      setSelectedQuoteId(editingQuoteId);
+    } else {
+      const newId = `q-${Date.now()}`;
+      const created: QuoteRecord = {
+        id: newId,
+        code: formCode.trim() || `26/${String(quotes.length + 1).padStart(4, '0')}`,
+        requestDate: formRequestDate,
+        requester: formRequester,
+        requesterEmail: requesterObj?.email || 'comercial@empresa.com.br',
+        paymentMode: formPaymentMode,
+        senderCnpj: formSenderCnpj,
+        recipientCnpj: formRecipientCnpj,
+        originCity: formOriginCity.toUpperCase(),
+        originUf: formOriginUf.toUpperCase(),
+        destinationCity: formDestCity.toUpperCase(),
+        destinationUf: formDestUf.toUpperCase(),
+        customerName: formCustomerName.toUpperCase(),
+        preference: formPreference,
+        invoiceValue: Number(formInvoiceValue) || 0,
+        cargoContent: formCargoContent,
+        boxType: formBoxType,
+        carrierNote: formCarrierNote,
+        volumes: formVolumes,
+        proposals: formProposals,
+        renegotiationPrice: null,
+        winnerCarrierName: bestProposal ? bestProposal.carrierName : '1 - PROGRESSIVA',
+        modal: formModal,
+        deliveryDays: Number(formDeliveryDays) || 1,
+        expeditionDate: formExpeditionDate ? formExpeditionDate : null,
+        exitInvoiceNumber: '',
+        cteNumber: '',
+        billedPrice: null,
+        monitoringStatus: formExpeditionDate ? 'Em ROTA' : 'sem saida',
+        deliveredFlag: 'PENDENTE',
+        occurrenceCode: null,
+        occurrenceDetail: '',
+      };
+      setQuotes((prev) => [created, ...prev]);
+      setSelectedQuoteId(newId);
+      setEmailQuoteId(newId);
+    }
+
+    setIsQuoteModalOpen(false);
+  }
+
+  function handleUpdateMonitoring(
+    quoteId: string,
+    patch: Partial<
+      Pick<
+        QuoteRecord,
+        | 'monitoringStatus'
+        | 'deliveredFlag'
+        | 'expeditionDate'
+        | 'exitInvoiceNumber'
+        | 'cteNumber'
+        | 'billedPrice'
+        | 'occurrenceCode'
+        | 'occurrenceDetail'
+        | 'winnerCarrierName'
+        | 'renegotiationPrice'
+      >
+    >
+  ) {
+    setQuotes((prev) =>
+      prev.map((q) => {
+        if (q.id !== quoteId) return q;
+        const updated = { ...q, ...patch };
+        if (patch.deliveredFlag === 'SIM' && !patch.monitoringStatus) {
+          updated.monitoringStatus = 'FINALIZADO';
+        }
+        return updated;
+      })
+    );
+  }
+
+  function handleAddRequester(e: React.FormEvent) {
+    e.preventDefault();
+    if (!newRequesterName.trim()) return;
+    const maxCode = requesters.reduce((m, r) => Math.max(m, r.code), 0);
+    const item: RequesterItem = {
+      id: `sol-${Date.now()}`,
+      code: maxCode + 1,
+      name: newRequesterName.trim().toUpperCase(),
+      email: newRequesterEmail.trim() || 'comercial@empresa.com.br',
+      sector: newRequesterSector,
+      sectorCategory: `${newRequesterSector} A`,
+      roleTitle: newRequesterRole.trim().toUpperCase() || 'ANALISTA',
+      active: true,
+    };
+    setRequesters((prev) => [...prev, item]);
+    setNewRequesterName('');
+    setNewRequesterEmail('');
+  }
+
+  function handleAddClient(e: React.FormEvent) {
+    e.preventDefault();
+    if (!newClientName.trim() || !newClientCnpj.trim()) return;
+    const item: ClientBuyerItem = {
+      id: `cli-${Date.now()}`,
+      cnpj: newClientCnpj.trim(),
+      name: newClientName.trim().toUpperCase(),
+      uf: newClientUf.trim().toUpperCase() || 'SP',
+      city: newClientCity.trim().toUpperCase() || 'SÃO PAULO',
+      receivingNotes: newClientNotes.trim() || 'Confirmar horário de recebimento.',
+      isRosa: newClientRosa,
+      rosaProblem: newClientRosa ? newClientRosaProblem : '',
+      rosaSolution: newClientRosa
+        ? newClientRosaSolution || 'Solicitar telefone, horário e setor do recebedor.'
+        : '',
+    };
+    setClients((prev) => [item, ...prev]);
+    setNewClientCnpj('');
+    setNewClientName('');
+    setNewClientCity('');
+    setNewClientNotes('');
+    setNewClientRosa(false);
+    setNewClientRosaSolution('');
+  }
+
+  function handleToggleRosaClient(clientId: string) {
+    setClients((prev) =>
+      prev.map((c) => {
+        if (c.id !== clientId) return c;
+        const nextRosa = !c.isRosa;
+        return {
+          ...c,
+          isRosa: nextRosa,
+          rosaProblem: nextRosa ? c.rosaProblem || 'FILA DE ESPERA NO RECEBIMENTO' : '',
+          rosaSolution: nextRosa
+            ? c.rosaSolution ||
+              'Na elaboração da cotação pedir para o solicitante informar telefone do recebedor, horário e setor responsável.'
+            : '',
+        };
+      })
+    );
+  }
+
+  function handleAddBox(e: React.FormEvent) {
+    e.preventDefault();
+    if (!newBoxName.trim()) return;
+    const item: BoxCatalogItem = {
+      id: `box-${Date.now()}`,
+      code: newBoxCode.trim().toUpperCase() || `CX-${boxes.length + 1}`,
+      name: newBoxName.trim(),
+      lengthCm: Number(newBoxL) || 10,
+      widthCm: Number(newBoxW) || 10,
+      heightCm: Number(newBoxH) || 10,
+      weightKg: Number(newBoxWeight) || 0.2,
+      supplier: boxSupplier,
+      valid: 'S',
+    };
+    setBoxes((prev) => [...prev, item]);
+    setNewBoxCode('');
+    setNewBoxName('');
+  }
+
+  function handleAddHoliday(e: React.FormEvent) {
+    e.preventDefault();
+    if (!newHolidayDate || !newHolidayName.trim()) return;
+    const dt = new Date(`${newHolidayDate}T12:00:00Z`);
+    const weekday = dt.toLocaleDateString('pt-BR', { weekday: 'long', timeZone: 'UTC' });
+    const year = dt.getUTCFullYear();
+    setHolidays((prev) =>
+      [...prev, { date: newHolidayDate, name: newHolidayName.trim(), weekday, year }].sort((a, b) =>
+        a.date.localeCompare(b.date)
+      )
+    );
+    setNewHolidayName('');
+  }
+
+  function handleExportCsv() {
+    const headers = [
+      'Cotacao',
+      'Data_Solicitacao',
+      'Solicitante',
+      'Modalidade',
+      'Destino_Cidade',
+      'UF',
+      'Cliente',
+      'CNPJ_ROSA',
+      'Valor_NF',
+      'Volumes',
+      'Peso_Kg',
+      'Cubagem_m3',
+      'Transportadora_Vencedora',
+      'Frete_Cotado',
+      'Frete_Faturado',
+      'Auditoria_Fatura',
+      'Prazo_Dias_Uteis',
+      'Data_Saida',
+      'Previsao_Entrega',
+      'NF_Saida',
+      'CTe',
+      'Status_Monitoramento',
+      'Entregue',
+      'Cod_Ocorrencia',
+    ];
+
+    const rows = enrichedQuotes.map((q) => [
+      q.code,
+      q.requestDate,
+      q.requester,
+      q.paymentMode,
+      q.destinationCity,
+      q.destinationUf,
+      `"${q.customerName.replace(/"/g, '""')}"`,
+      q.rosaMatch ? 'SIM' : 'NAO',
+      q.invoiceValue.toFixed(2),
+      q.volumes.length,
+      q.totalWeight.toFixed(2),
+      q.totalCubage.toFixed(4),
+      `"${q.winnerCarrierName.replace(/"/g, '""')}"`,
+      q.effectivePrice !== null ? q.effectivePrice.toFixed(2) : '',
+      q.billedPrice !== null ? q.billedPrice.toFixed(2) : '',
+      q.billingAudit,
+      q.deliveryDays,
+      q.expeditionDate || '',
+      q.expectedDate || '',
+      q.exitInvoiceNumber,
+      q.cteNumber,
+      q.monitoringStatus,
+      q.deliveredFlag,
+      q.occurrenceCode ?? '',
+    ]);
+
+    const csvContent = [headers.join(';'), ...rows.map((r) => r.join(';'))].join('\n');
+    const blob = new Blob(['\uFEFF' + csvContent], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'controle-cotacao-2026-torre-logistica.csv';
+    a.click();
+    URL.revokeObjectURL(url);
+  }
+
+  function handleCopyEmail() {
+    navigator.clipboard?.writeText(generatedEmailText);
+    setCopiedEmail(true);
+    setTimeout(() => setCopiedEmail(false), 2000);
+  }
+
+  const activeNavMeta = useMemo(() => {
+    for (const group of navGroups) {
+      const found = group.items.find((item) => item.id === activeNav);
+      if (found) return { ...found, groupTitle: group.title };
+    }
+    return { id: 'overview', label: 'Visão Geral / KPIs', groupTitle: 'Operação' };
+  }, [activeNav, navGroups]);
+
+  // ==========================================================================
+  // Renderização Principal com Sidebar Fixa à Esquerda
+  // ==========================================================================
 
   return (
-    <div className="flex min-h-screen bg-slate-100 text-slate-800">
-      {/* Overlay Mobile para Menu Lateral */}
+    <div className="min-h-screen bg-slate-950 text-slate-100 flex">
+      {/* Overlay Mobile para Sidebar */}
       {mobileMenuOpen && (
         <div
           onClick={() => setMobileMenuOpen(false)}
-          className="fixed inset-0 z-40 bg-slate-950/50 lg:hidden"
+          className="fixed inset-0 z-30 bg-slate-950/75 backdrop-blur-xs lg:hidden"
         />
       )}
 
-      {/* ====================================================================
-          MENU LATERAL FIXO / COLAPSÁVEL ("Torre de Controle Logístico")
-      ==================================================================== */}
+      {/* Barra Lateral Fixa de Navegação */}
       <aside
-        className={`fixed inset-y-0 left-0 z-50 flex flex-col border-r border-slate-800 bg-slate-950 text-slate-200 transition-all duration-200 lg:sticky lg:top-0 lg:h-screen ${
-          sidebarCollapsed ? 'lg:w-20' : 'lg:w-72'
-        } w-72 ${mobileMenuOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'}`}
+        className={`fixed inset-y-0 left-0 z-40 flex flex-col border-r border-slate-800 bg-slate-900/95 transition-all duration-200 lg:static ${
+          sidebarCollapsed ? 'w-20' : 'w-72'
+        } ${mobileMenuOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'}`}
       >
-        {/* Cabeçalho do Menu Lateral */}
-        <div className="flex h-16 items-center justify-between border-b border-slate-800/90 px-4">
-          <div className="flex items-center gap-3 overflow-hidden">
-            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-sky-500/20 text-sky-400 ring-1 ring-sky-400/30">
+        {/* Topo da Sidebar: Marca + Botão Recolher */}
+        <div className="flex items-center justify-between gap-2 border-b border-slate-800 px-4 py-4">
+          <div className="flex items-center gap-3 min-w-0">
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-indigo-600 text-white shadow-md shadow-indigo-950/60">
               <Truck className="h-5 w-5" />
             </div>
             {!sidebarCollapsed && (
               <div className="min-w-0">
-                <div className="truncate text-sm font-bold text-white">Torre Logística</div>
-                <div className="truncate text-[11px] text-slate-400">Controle de Cotação 2026</div>
+                <p className="truncate text-sm font-bold tracking-tight text-white">
+                  Torre Logística
+                </p>
+                <p className="truncate text-[11px] text-slate-400">
+                  Controle de Cotação 2026
+                </p>
               </div>
             )}
           </div>
@@ -1685,8 +1684,8 @@ export function App() {
           <button
             type="button"
             onClick={() => setSidebarCollapsed((prev) => !prev)}
-            className="hidden rounded-lg p-1.5 text-slate-400 transition hover:bg-slate-800 hover:text-white lg:inline-flex"
-            title={sidebarCollapsed ? 'Expandir menu lateral' : 'Recolher menu lateral'}
+            title={sidebarCollapsed ? 'Expandir menu' : 'Recolher menu'}
+            className="hidden lg:flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-slate-700/80 bg-slate-800/70 text-slate-300 hover:bg-slate-800 hover:text-white"
           >
             {sidebarCollapsed ? (
               <ChevronRight className="h-4 w-4" />
@@ -1698,48 +1697,66 @@ export function App() {
           <button
             type="button"
             onClick={() => setMobileMenuOpen(false)}
-            className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-800 hover:text-white lg:hidden"
+            className="flex lg:hidden h-8 w-8 items-center justify-center rounded-lg text-slate-400 hover:bg-slate-800 hover:text-white"
           >
             <X className="h-4 w-4" />
           </button>
         </div>
 
-        {/* Seções Agrupadas de Navegação */}
-        <div className="flex-1 space-y-6 overflow-y-auto px-3 py-4">
+        {/* Links de Navegação Agrupados */}
+        <nav className="flex-1 overflow-y-auto px-3 py-4 space-y-6">
           {navGroups.map((group) => (
             <div key={group.title}>
               {!sidebarCollapsed && (
-                <div className="mb-2 px-3 text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                <p className="px-3 mb-2 text-[11px] font-semibold uppercase tracking-wider text-slate-500">
                   {group.title}
-                </div>
+                </p>
               )}
               <div className="space-y-1">
                 {group.items.map((item) => {
                   const Icon = item.icon;
-                  const active = activeNav === item.id;
+                  const isActive = activeNav === item.id;
+                  const badgeClasses =
+                    item.badgeTone === 'rose'
+                      ? 'bg-rose-500/20 text-rose-300 border border-rose-500/30'
+                      : item.badgeTone === 'indigo'
+                      ? 'bg-indigo-500/20 text-indigo-300 border border-indigo-500/30'
+                      : 'bg-amber-500/20 text-amber-300 border border-amber-500/30';
+
                   return (
                     <button
                       key={item.id}
                       type="button"
-                      onClick={() => selectNav(item.id)}
+                      onClick={() => {
+                        setActiveNav(item.id);
+                        setMobileMenuOpen(false);
+                      }}
                       title={sidebarCollapsed ? item.label : undefined}
-                      className={`group flex w-full items-center justify-between rounded-xl px-3 py-2.5 text-left text-xs font-semibold transition sm:text-sm ${
-                        active
-                          ? 'bg-sky-500/15 text-sky-300 ring-1 ring-sky-400/30'
-                          : 'text-slate-400 hover:bg-slate-900 hover:text-white'
+                      className={`w-full flex items-center ${
+                        sidebarCollapsed ? 'justify-center px-2' : 'justify-between px-3'
+                      } py-2.5 rounded-xl text-sm font-medium transition ${
+                        isActive
+                          ? 'bg-indigo-600 text-white shadow-sm shadow-indigo-950'
+                          : 'text-slate-300 hover:bg-slate-800/80 hover:text-white'
                       }`}
                     >
-                      <span className="flex min-w-0 items-center gap-3">
+                      <span className="flex items-center gap-3 min-w-0">
                         <Icon
                           className={`h-4 w-4 shrink-0 ${
-                            active ? 'text-sky-400' : 'text-slate-500 group-hover:text-slate-300'
+                            isActive ? 'text-white' : 'text-slate-400'
                           }`}
                         />
                         {!sidebarCollapsed && <span className="truncate">{item.label}</span>}
                       </span>
 
-                      {!sidebarCollapsed && typeof item.badge === 'number' && item.badge > 0 && (
-                        <span className="ml-2 rounded-full bg-slate-800 px-2 py-0.5 text-[11px] font-bold text-sky-300">
+                      {!sidebarCollapsed && item.badge && (
+                        <span
+                          className={`ml-2 rounded-full px-2 py-0.5 text-[11px] font-semibold ${
+                            isActive
+                              ? 'bg-white/20 text-white'
+                              : badgeClasses
+                          }`}
+                        >
                           {item.badge}
                         </span>
                       )}
@@ -1749,90 +1766,102 @@ export function App() {
               </div>
             </div>
           ))}
-        </div>
+        </nav>
 
         {/* Rodapé da Sidebar */}
-        {!sidebarCollapsed && (
-          <div className="border-t border-slate-800/90 p-4 text-xs text-slate-400">
-            <div className="font-semibold text-slate-200">Base Operacional Ativa</div>
-            <div className="mt-0.5 text-[11px]">
-              {quotes.length} cotações • {clients.filter((c) => c.isRosa).length} alertas CNPJ ROSA
+        <div className="border-t border-slate-800 p-3">
+          {!sidebarCollapsed ? (
+            <div className="rounded-xl bg-slate-950/70 border border-slate-800/90 p-3 text-xs">
+              <div className="flex items-center justify-between text-slate-400">
+                <span>Base Operacional Ativa</span>
+                <span className="h-2 w-2 rounded-full bg-emerald-400" />
+              </div>
+              <p className="mt-1 font-medium text-slate-200">
+                {quotes.length} cotações • {kpis.rosaAlertsCount} alertas CNPJ ROSA
+              </p>
             </div>
-          </div>
-        )}
+          ) : (
+            <div className="flex justify-center py-1" title="Base Operacional Ativa">
+              <span className="h-2.5 w-2.5 rounded-full bg-emerald-400" />
+            </div>
+          )}
+        </div>
       </aside>
 
-      {/* ====================================================================
-          ÁREA PRINCIPAL DIREITA
-      ==================================================================== */}
-      <div className="flex min-w-0 flex-1 flex-col">
-        {/* Topbar Compacta */}
-        <header className="sticky top-0 z-20 flex h-16 items-center justify-between border-b border-slate-200 bg-white/95 px-4 backdrop-blur-xs sm:px-6">
-          <div className="flex items-center gap-3">
-            <button
-              type="button"
-              onClick={() => setMobileMenuOpen(true)}
-              className="rounded-lg border border-slate-200 p-2 text-slate-700 hover:bg-slate-100 lg:hidden"
-              aria-label="Abrir menu"
-            >
-              <ChevronRight className="h-4 w-4" />
-            </button>
-            <div>
-              <div className="text-[11px] font-bold uppercase tracking-wider text-sky-600">
-                Torre de Controle Logístico
+      {/* Área Principal à Direita da Sidebar */}
+      <div className="flex-1 min-w-0 flex flex-col">
+        {/* Barra Superior Compacta */}
+        <header className="sticky top-0 z-20 border-b border-slate-800/90 bg-slate-950/90 backdrop-blur-md">
+          <div className="mx-auto max-w-[1440px] px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
+            <div className="flex items-center gap-3 min-w-0">
+              <button
+                type="button"
+                onClick={() => setMobileMenuOpen(true)}
+                className="lg:hidden inline-flex h-9 w-9 items-center justify-center rounded-lg border border-slate-800 bg-slate-900 text-slate-300 hover:text-white"
+                aria-label="Abrir menu"
+              >
+                <LayoutDashboard className="h-4 w-4" />
+              </button>
+              <div className="min-w-0">
+                <p className="text-[11px] font-medium uppercase tracking-wider text-slate-400">
+                  {activeNavMeta.groupTitle}
+                </p>
+                <h1 className="truncate text-base sm:text-lg font-bold text-white">
+                  {activeNavMeta.label}
+                </h1>
               </div>
-              <h1 className="text-base font-bold text-slate-900 sm:text-lg">{activeNavLabel}</h1>
             </div>
-          </div>
 
-          <div className="flex items-center gap-2">
-            <button
-              type="button"
-              onClick={exportReportCsv}
-              className="hidden items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs font-semibold text-slate-700 transition hover:bg-slate-50 sm:inline-flex"
-            >
-              <Download className="h-3.5 w-3.5" />
-              Exportar CSV
-            </button>
-            <button
-              type="button"
-              onClick={openNewQuoteModal}
-              className="inline-flex items-center gap-1.5 rounded-lg bg-sky-600 px-3.5 py-2 text-xs font-semibold text-white shadow-xs transition hover:bg-sky-500 sm:text-sm"
-            >
-              <Plus className="h-4 w-4" />
-              Nova Cotação
-            </button>
+            <div className="flex items-center gap-2 sm:gap-3 shrink-0">
+              <button
+                type="button"
+                onClick={handleExportCsv}
+                className="inline-flex items-center gap-2 rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 text-xs font-medium text-slate-200 hover:bg-slate-800 transition"
+              >
+                <Download className="h-3.5 w-3.5" />
+                <span className="hidden sm:inline">Exportar CSV</span>
+              </button>
+              <button
+                type="button"
+                onClick={openNewQuoteModal}
+                className="inline-flex items-center gap-2 rounded-lg bg-indigo-600 px-3.5 py-2 text-xs font-semibold text-white hover:bg-indigo-500 transition shadow-sm shadow-indigo-950"
+              >
+                <Plus className="h-4 w-4" />
+                <span>Nova Cotação</span>
+              </button>
+            </div>
           </div>
         </header>
 
-        <main className="mx-auto w-full max-w-7xl flex-1 space-y-6 px-4 py-6 sm:px-6">
-          {/* ==================================================================
-              1. VISÃO GERAL / KPIs
-          ================================================================== */}
+        <main className="flex-1 mx-auto w-full max-w-[1440px] px-4 sm:px-6 py-6 space-y-6">
+          {/* =====================================================================
+              ABA 1: VISÃO GERAL / KPIs (Foco em Atenção, Atraso, Hoje e Dias Restantes)
+             ===================================================================== */}
           {activeNav === 'overview' && (
             <div className="space-y-6">
-              <section className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+              {/* 4 Cartões de Foco Operacional Imediato */}
+              <section className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
                 <button
                   type="button"
                   onClick={() =>
                     setOperationalFocus((prev) => (prev === 'ATTENTION' ? 'ALL' : 'ATTENTION'))
                   }
-                  className={`rounded-xl border p-4 text-left shadow-xs transition ${
+                  className={`text-left rounded-2xl border p-4 transition ${
                     operationalFocus === 'ATTENTION'
-                      ? 'border-amber-500 bg-amber-50 ring-2 ring-amber-300'
-                      : 'border-amber-200 bg-amber-50/60 hover:bg-amber-50'
+                      ? 'border-amber-400 bg-amber-950/35 ring-1 ring-amber-400/50'
+                      : 'border-slate-800 bg-slate-900/80 hover:border-amber-500/50'
                   }`}
                 >
-                  <div className="flex items-center justify-between text-xs font-bold uppercase text-amber-800">
-                    <span>Demandam Atenção</span>
-                    <AlertTriangle className="h-4 w-4 text-amber-600" />
+                  <div className="flex items-center justify-between">
+                    <span className="text-xs font-semibold uppercase tracking-wider text-amber-300">
+                      Demandam Atenção
+                    </span>
+                    <AlertTriangle className="h-4 w-4 text-amber-400" />
                   </div>
-                  <div className="mt-2 text-2xl font-bold text-amber-900">
-                    {kpis.attentionCount}
-                  </div>
-                  <div className="mt-1 text-xs text-amber-800">
+                  <p className="mt-2 text-3xl font-bold text-white">{attentionList.length}</p>
+                  <p className="mt-1 text-xs text-slate-400">
                     Ocorrências, sem saída, cobrar ou divergência NG
-                  </div>
+                  </p>
                 </button>
 
                 <button
@@ -1840,20 +1869,22 @@ export function App() {
                   onClick={() =>
                     setOperationalFocus((prev) => (prev === 'OVERDUE' ? 'ALL' : 'OVERDUE'))
                   }
-                  className={`rounded-xl border p-4 text-left shadow-xs transition ${
+                  className={`text-left rounded-2xl border p-4 transition ${
                     operationalFocus === 'OVERDUE'
-                      ? 'border-rose-500 bg-rose-50 ring-2 ring-rose-300'
-                      : 'border-rose-200 bg-rose-50/60 hover:bg-rose-50'
+                      ? 'border-rose-400 bg-rose-950/35 ring-1 ring-rose-400/50'
+                      : 'border-slate-800 bg-slate-900/80 hover:border-rose-500/50'
                   }`}
                 >
-                  <div className="flex items-center justify-between text-xs font-bold uppercase text-rose-800">
-                    <span>Em Rota Acima do Prazo</span>
-                    <Clock className="h-4 w-4 text-rose-600" />
+                  <div className="flex items-center justify-between">
+                    <span className="text-xs font-semibold uppercase tracking-wider text-rose-300">
+                      Em Rota Acima do Prazo
+                    </span>
+                    <Clock className="h-4 w-4 text-rose-400" />
                   </div>
-                  <div className="mt-2 text-2xl font-bold text-rose-700">{kpis.overdueCount}</div>
-                  <div className="mt-1 text-xs text-rose-700">
+                  <p className="mt-2 text-3xl font-bold text-white">{overdueRoutesList.length}</p>
+                  <p className="mt-1 text-xs text-slate-400">
                     Entregas vencidas aguardando conclusão
-                  </div>
+                  </p>
                 </button>
 
                 <button
@@ -1861,20 +1892,22 @@ export function App() {
                   onClick={() =>
                     setOperationalFocus((prev) => (prev === 'DUE_TODAY' ? 'ALL' : 'DUE_TODAY'))
                   }
-                  className={`rounded-xl border p-4 text-left shadow-xs transition ${
+                  className={`text-left rounded-2xl border p-4 transition ${
                     operationalFocus === 'DUE_TODAY'
-                      ? 'border-sky-500 bg-sky-50 ring-2 ring-sky-300'
-                      : 'border-sky-200 bg-sky-50/60 hover:bg-sky-50'
+                      ? 'border-sky-400 bg-sky-950/35 ring-1 ring-sky-400/50'
+                      : 'border-slate-800 bg-slate-900/80 hover:border-sky-500/50'
                   }`}
                 >
-                  <div className="flex items-center justify-between text-xs font-bold uppercase text-sky-800">
-                    <span>Entrega Prevista Hoje</span>
-                    <Calendar className="h-4 w-4 text-sky-600" />
+                  <div className="flex items-center justify-between">
+                    <span className="text-xs font-semibold uppercase tracking-wider text-sky-300">
+                      Entrega Prevista Hoje
+                    </span>
+                    <Calendar className="h-4 w-4 text-sky-400" />
                   </div>
-                  <div className="mt-2 text-2xl font-bold text-sky-800">{kpis.dueTodayCount}</div>
-                  <div className="mt-1 text-xs text-sky-700">
-                    Programados para finalizar hoje ({formatDateBr(getLocalTodayIso())})
-                  </div>
+                  <p className="mt-2 text-3xl font-bold text-white">{dueTodayRoutesList.length}</p>
+                  <p className="mt-1 text-xs text-slate-400">
+                    Programados para finalizar hoje ({formatDateBr(todayIso)})
+                  </p>
                 </button>
 
                 <button
@@ -1884,471 +1917,477 @@ export function App() {
                       prev === 'IN_ROUTE_COUNTDOWN' ? 'ALL' : 'IN_ROUTE_COUNTDOWN'
                     )
                   }
-                  className={`rounded-xl border p-4 text-left shadow-xs transition ${
+                  className={`text-left rounded-2xl border p-4 transition ${
                     operationalFocus === 'IN_ROUTE_COUNTDOWN'
-                      ? 'border-emerald-500 bg-emerald-50 ring-2 ring-emerald-300'
-                      : 'border-emerald-200 bg-emerald-50/60 hover:bg-emerald-50'
+                      ? 'border-indigo-400 bg-indigo-950/35 ring-1 ring-indigo-400/50'
+                      : 'border-slate-800 bg-slate-900/80 hover:border-indigo-500/50'
                   }`}
                 >
-                  <div className="flex items-center justify-between text-xs font-bold uppercase text-emerald-800">
-                    <span>Em Rota (Dias Restantes)</span>
-                    <Truck className="h-4 w-4 text-emerald-600" />
+                  <div className="flex items-center justify-between">
+                    <span className="text-xs font-semibold uppercase tracking-wider text-indigo-300">
+                      Em Rota (Dias Restantes)
+                    </span>
+                    <Truck className="h-4 w-4 text-indigo-400" />
                   </div>
-                  <div className="mt-2 text-2xl font-bold text-emerald-800">
-                    {kpis.countdownCount}
-                  </div>
-                  <div className="mt-1 text-xs text-emerald-700">
+                  <p className="mt-2 text-3xl font-bold text-white">
+                    {activeCountdownRoutesList.length}
+                  </p>
+                  <p className="mt-1 text-xs text-slate-400">
                     Contagem regressiva até a previsão de entrega
-                  </div>
+                  </p>
                 </button>
               </section>
 
-              {/* Painel Operacional de Atenção e Rotas em Andamento */}
-              <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
-                <div className="space-y-4 rounded-xl border border-slate-200 bg-white p-5 shadow-xs lg:col-span-7">
-                  <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
-                    <div>
-                      <h2 className="text-base font-bold text-slate-900">
-                        Fretes que Demandam Atenção & Rotas em Andamento
-                      </h2>
-                      <p className="text-xs text-slate-500">
-                        Acompanhamento de atrasos, entregas do dia e dias restantes para finalizar.
-                      </p>
-                    </div>
-                    <div className="flex items-center gap-2">
-                      {operationalFocus !== 'ALL' && (
-                        <button
-                          type="button"
-                          onClick={() => setOperationalFocus('ALL')}
-                          className="rounded-md bg-slate-100 px-2 py-1 text-[11px] font-semibold text-slate-700 hover:bg-slate-200"
-                        >
-                          Limpar filtro
-                        </button>
-                      )}
+              {/* Painel Dedicado: Rotas em Atraso, Entregas de Hoje e Contagem Regressiva */}
+              <section className="rounded-2xl border border-slate-800 bg-slate-900/70 p-5 space-y-5">
+                <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800 pb-4">
+                  <div>
+                    <h2 className="text-base font-bold text-white">
+                      Fretes que Demandam Atenção & Rotas em Andamento
+                    </h2>
+                    <p className="text-xs text-slate-400">
+                      Acompanhamento de atrasos, entregas do dia e dias restantes para finalizar.
+                    </p>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    {operationalFocus !== 'ALL' && (
                       <button
                         type="button"
-                        onClick={() => selectNav('monitoring')}
-                        className="text-xs font-semibold text-sky-600 hover:underline"
+                        onClick={() => setOperationalFocus('ALL')}
+                        className="rounded-lg border border-slate-700 bg-slate-800 px-2.5 py-1.5 text-xs text-slate-200 hover:bg-slate-700"
                       >
-                        Abrir monitoramento
+                        Mostrar todos os blocos
                       </button>
-                    </div>
-                  </div>
-
-                  {/* 1. Em Rota Acima do Prazo */}
-                  {(operationalFocus === 'ALL' || operationalFocus === 'OVERDUE') && (
-                    <div className="space-y-2">
-                      <div className="text-[11px] font-extrabold uppercase tracking-wider text-rose-700">
-                        Em Rota Acima do Prazo ({routeInsights.overdueInRoute.length})
-                      </div>
-                      {routeInsights.overdueInRoute.length === 0 ? (
-                        <div className="rounded-lg border border-slate-100 bg-slate-50 px-3 py-2 text-xs text-slate-500">
-                          Nenhuma rota acima do prazo no momento.
-                        </div>
-                      ) : (
-                        routeInsights.overdueInRoute.map(({ quote, daysLate, expectedDate }) => (
-                          <div
-                            key={`overdue-${quote.id}`}
-                            className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-rose-200 bg-rose-50/70 p-3 text-xs"
-                          >
-                            <div>
-                              <div className="font-bold text-slate-900">
-                                {quote.code} • {quote.customerName}
-                              </div>
-                              <div className="mt-0.5 text-slate-600">
-                                {quote.winnerCarrierName} • Previsão: {formatDateBr(expectedDate)}
-                              </div>
-                            </div>
-                            <span className="rounded-full bg-rose-600 px-2.5 py-1 text-[11px] font-extrabold text-white">
-                              +{daysLate} {daysLate === 1 ? 'dia' : 'dias'} acima do prazo
-                            </span>
-                          </div>
-                        ))
-                      )}
-                    </div>
-                  )}
-
-                  {/* 2. Entrega Prevista Para Hoje */}
-                  {(operationalFocus === 'ALL' || operationalFocus === 'DUE_TODAY') && (
-                    <div className="space-y-2">
-                      <div className="text-[11px] font-extrabold uppercase tracking-wider text-sky-700">
-                        Entrega Prevista Para o Dia ({routeInsights.dueToday.length})
-                      </div>
-                      {routeInsights.dueToday.length === 0 ? (
-                        <div className="rounded-lg border border-slate-100 bg-slate-50 px-3 py-2 text-xs text-slate-500">
-                          Nenhuma entrega prevista para hoje.
-                        </div>
-                      ) : (
-                        routeInsights.dueToday.map(({ quote, expectedDate }) => (
-                          <div
-                            key={`today-${quote.id}`}
-                            className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-sky-200 bg-sky-50/70 p-3 text-xs"
-                          >
-                            <div>
-                              <div className="font-bold text-slate-900">
-                                {quote.code} • {quote.customerName}
-                              </div>
-                              <div className="mt-0.5 text-slate-600">
-                                {quote.winnerCarrierName} • {quote.destinationCity}/{quote.destinationUf}
-                              </div>
-                            </div>
-                            <span className="rounded-full bg-sky-600 px-2.5 py-1 text-[11px] font-extrabold text-white">
-                              Entrega Hoje ({formatDateBr(expectedDate)})
-                            </span>
-                          </div>
-                        ))
-                      )}
-                    </div>
-                  )}
-
-                  {/* 3. Em Rota — Dias Restantes Para Finalizar */}
-                  {(operationalFocus === 'ALL' || operationalFocus === 'IN_ROUTE_COUNTDOWN') && (
-                    <div className="space-y-2">
-                      <div className="text-[11px] font-extrabold uppercase tracking-wider text-emerald-700">
-                        Em Rota — Dias Restantes Para Finalizar ({routeInsights.inRouteCountdown.length})
-                      </div>
-                      {routeInsights.inRouteCountdown.length === 0 ? (
-                        <div className="rounded-lg border border-slate-100 bg-slate-50 px-3 py-2 text-xs text-slate-500">
-                          Nenhum frete em rota com contagem regressiva ativa.
-                        </div>
-                      ) : (
-                        routeInsights.inRouteCountdown.map(
-                          ({ quote, daysRemaining, expectedDate }) => (
-                            <div
-                              key={`countdown-${quote.id}`}
-                              className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-emerald-200 bg-emerald-50/60 p-3 text-xs"
-                            >
-                              <div>
-                                <div className="font-bold text-slate-900">
-                                  {quote.code} • {quote.customerName}
-                                </div>
-                                <div className="mt-0.5 text-slate-600">
-                                  {quote.winnerCarrierName} • Previsão: {formatDateBr(expectedDate)}
-                                </div>
-                              </div>
-                              <span className="rounded-full bg-emerald-700 px-2.5 py-1 text-[11px] font-extrabold text-white">
-                                Faltam {daysRemaining} {daysRemaining === 1 ? 'dia' : 'dias'} para finalizar
-                              </span>
-                            </div>
-                          )
-                        )
-                      )}
-                    </div>
-                  )}
-
-                  {/* 4. Fretes que Demandam Atenção */}
-                  {(operationalFocus === 'ALL' || operationalFocus === 'ATTENTION') && (
-                    <div className="space-y-2">
-                      <div className="text-[11px] font-extrabold uppercase tracking-wider text-amber-800">
-                        Fretes que Demandam Atenção ({routeInsights.attentionQuotes.length})
-                      </div>
-                      {routeInsights.attentionQuotes.length === 0 ? (
-                        <div className="rounded-lg border border-slate-100 bg-slate-50 px-3 py-2 text-xs text-slate-500">
-                          Nenhum frete com alerta ou pendência no momento.
-                        </div>
-                      ) : (
-                        routeInsights.attentionQuotes.map(({ quote, reasons }) => (
-                          <div
-                            key={`attn-${quote.id}`}
-                            className="rounded-xl border border-amber-200 bg-amber-50/70 p-3 text-xs"
-                          >
-                            <div className="flex flex-wrap items-center justify-between gap-2">
-                              <span className="font-bold text-slate-900">
-                                {quote.code} • {quote.customerName}
-                              </span>
-                              <span className="rounded bg-amber-200 px-2 py-0.5 text-[10px] font-extrabold text-amber-950">
-                                {quote.monitoringStatus}
-                              </span>
-                            </div>
-                            <div className="mt-1 flex flex-wrap gap-1.5">
-                              {reasons.map((r) => (
-                                <span
-                                  key={r}
-                                  className="rounded-md bg-white px-2 py-0.5 text-[11px] font-semibold text-amber-900 ring-1 ring-amber-200"
-                                >
-                                  {r}
-                                </span>
-                              ))}
-                            </div>
-                          </div>
-                        ))
-                      )}
-                    </div>
-                  )}
-                </div>
-
-                {/* Coluna Direita: Resumo Geral de Cotações & KPIs */}
-                <div className="space-y-4 rounded-xl border border-slate-200 bg-white p-5 shadow-xs lg:col-span-5">
-                  <div className="flex items-center justify-between border-b border-slate-100 pb-3">
-                    <div>
-                      <h2 className="text-base font-bold text-slate-900">
-                        Resumo Operacional & Cotações
-                      </h2>
-                      <p className="text-xs text-slate-500">
-                        Totais da base e acompanhamento rápido por frete.
-                      </p>
-                    </div>
+                    )}
                     <button
                       type="button"
-                      onClick={() => selectNav('quote-email')}
-                      className="text-xs font-semibold text-sky-600 hover:underline"
+                      onClick={() => setActiveNav('monitoring')}
+                      className="rounded-lg bg-indigo-600/20 border border-indigo-500/40 px-3 py-1.5 text-xs font-semibold text-indigo-300 hover:bg-indigo-600/30"
                     >
-                      Ver cotações
+                      Abrir monitoramento
                     </button>
                   </div>
+                </div>
 
-                  <div className="grid grid-cols-2 gap-3 text-xs">
-                    <div className="rounded-xl border border-slate-200 bg-slate-50 p-3">
-                      <div className="font-semibold text-slate-500">Cotações Registradas</div>
-                      <div className="mt-1 text-xl font-bold text-slate-900">{kpis.totalQuotes}</div>
-                      <div className="mt-0.5 text-[11px] text-slate-500">
-                        Total fretes: {formatCurrencyBrl(kpis.totalQuotedSum)}
-                      </div>
+                {/* 1. Em Rota Acima do Prazo */}
+                {(operationalFocus === 'ALL' || operationalFocus === 'OVERDUE') && (
+                  <div className="space-y-2.5">
+                    <div className="flex items-center justify-between">
+                      <h3 className="text-xs font-bold uppercase tracking-wider text-rose-300">
+                        Em Rota Acima do Prazo ({overdueRoutesList.length})
+                      </h3>
+                      <span className="text-[11px] text-slate-400">
+                        Ordenado por maior atraso
+                      </span>
                     </div>
-                    <div className="rounded-xl border border-slate-200 bg-slate-50 p-3">
-                      <div className="font-semibold text-slate-500">Taxa Média Frete / NF</div>
-                      <div className="mt-1 text-xl font-bold text-slate-900">
-                        {kpis.avgTaxaPct.toFixed(2)}%
+
+                    {overdueRoutesList.length === 0 ? (
+                      <div className="rounded-xl border border-slate-800/80 bg-slate-950/50 px-4 py-3 text-xs text-slate-400">
+                        Nenhuma rota em atraso no momento.
                       </div>
-                      <div className="mt-0.5 text-[11px] text-slate-500">
-                        {kpis.finished} finalizada(s) • {kpis.noExit} sem saída
+                    ) : (
+                      <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3">
+                        {overdueRoutesList.map((q) => (
+                          <div
+                            key={`overdue-${q.id}`}
+                            onClick={() => {
+                              setSelectedQuoteId(q.id);
+                              setActiveNav('monitoring');
+                            }}
+                            className="cursor-pointer rounded-xl border border-rose-500/35 bg-rose-950/20 p-3.5 hover:border-rose-400/60 transition"
+                          >
+                            <div className="flex items-start justify-between gap-2">
+                              <div>
+                                <span className="font-mono text-xs font-bold text-rose-200">
+                                  {q.code}
+                                </span>
+                                <span className="ml-2 text-xs text-slate-400">
+                                  NF {q.exitInvoiceNumber || '—'}
+                                </span>
+                              </div>
+                              <span className="rounded-full bg-rose-500/25 border border-rose-400/40 px-2.5 py-0.5 text-[11px] font-bold text-rose-200">
+                                {q.daysOverdue} {q.daysOverdue === 1 ? 'dia' : 'dias'} de atraso
+                              </span>
+                            </div>
+                            <p className="mt-1.5 truncate text-sm font-semibold text-white">
+                              {q.customerName}
+                            </p>
+                            <p className="text-xs text-slate-300">
+                              {q.destinationCity}/{q.destinationUf} • {q.winnerCarrierName}
+                            </p>
+                            <div className="mt-2.5 flex items-center justify-between border-t border-rose-500/20 pt-2 text-[11px] text-rose-200/90">
+                              <span>Previsto: {formatDateBr(q.expectedDate)}</span>
+                              <span>Status: {q.monitoringStatus}</span>
+                            </div>
+                          </div>
+                        ))}
                       </div>
-                    </div>
+                    )}
                   </div>
+                )}
 
-                  <div className="divide-y divide-slate-100 text-xs">
-                    {quotes.map((q) => {
-                      const audit = getBillingAudit(q);
-                      const expectedDate = calculateExpectedDeliveryDate(
-                        q.expeditionDate,
-                        q.deliveryDays,
-                        holidays
-                      );
-                      const dayDelta = diffCalendarDaysFromToday(expectedDate);
+                {/* 2. Entrega Prevista Hoje */}
+                {(operationalFocus === 'ALL' || operationalFocus === 'DUE_TODAY') && (
+                  <div className="space-y-2.5">
+                    <div className="flex items-center justify-between">
+                      <h3 className="text-xs font-bold uppercase tracking-wider text-sky-300">
+                        Entrega Prevista Hoje ({dueTodayRoutesList.length})
+                      </h3>
+                      <span className="text-[11px] text-slate-400">
+                        Data alvo: {formatDateBr(todayIso)}
+                      </span>
+                    </div>
 
-                      let prazoTag = expectedDate ? `Prev: ${formatDateBr(expectedDate)}` : 'sem saida';
-                      if (q.monitoringStatus !== 'FINALIZADO' && dayDelta !== null) {
-                        if (dayDelta < 0) prazoTag = `${Math.abs(dayDelta)}d atrasado`;
-                        else if (dayDelta === 0) prazoTag = 'Entrega hoje';
-                        else if (q.monitoringStatus === 'Em ROTA') {
-                          prazoTag = `Faltam ${dayDelta}d`;
-                        }
-                      }
+                    {dueTodayRoutesList.length === 0 ? (
+                      <div className="rounded-xl border border-slate-800/80 bg-slate-950/50 px-4 py-3 text-xs text-slate-400">
+                        Nenhuma entrega com previsão para hoje.
+                      </div>
+                    ) : (
+                      <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3">
+                        {dueTodayRoutesList.map((q) => (
+                          <div
+                            key={`today-${q.id}`}
+                            onClick={() => {
+                              setSelectedQuoteId(q.id);
+                              setActiveNav('monitoring');
+                            }}
+                            className="cursor-pointer rounded-xl border border-sky-500/35 bg-sky-950/20 p-3.5 hover:border-sky-400/60 transition"
+                          >
+                            <div className="flex items-start justify-between gap-2">
+                              <div>
+                                <span className="font-mono text-xs font-bold text-sky-200">
+                                  {q.code}
+                                </span>
+                                <span className="ml-2 text-xs text-slate-400">
+                                  NF {q.exitInvoiceNumber || '—'}
+                                </span>
+                              </div>
+                              <span className="rounded-full bg-sky-500/25 border border-sky-400/40 px-2.5 py-0.5 text-[11px] font-bold text-sky-200">
+                                Vence hoje
+                              </span>
+                            </div>
+                            <p className="mt-1.5 truncate text-sm font-semibold text-white">
+                              {q.customerName}
+                            </p>
+                            <p className="text-xs text-slate-300">
+                              {q.destinationCity}/{q.destinationUf} • {q.winnerCarrierName}
+                            </p>
+                            <div className="mt-2.5 flex items-center justify-between border-t border-sky-500/20 pt-2 text-[11px] text-sky-200/90">
+                              <span>Saída: {formatDateBr(q.expeditionDate)}</span>
+                              <span>Status: {q.monitoringStatus}</span>
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                )}
 
-                      return (
+                {/* 3. Em Rota — Contagem Regressiva de Dias Restantes */}
+                {(operationalFocus === 'ALL' || operationalFocus === 'IN_ROUTE_COUNTDOWN') && (
+                  <div className="space-y-2.5">
+                    <div className="flex items-center justify-between">
+                      <h3 className="text-xs font-bold uppercase tracking-wider text-indigo-300">
+                        Em Rota — Dias Restantes ({activeCountdownRoutesList.length})
+                      </h3>
+                      <span className="text-[11px] text-slate-400">
+                        Contagem regressiva até a data prevista
+                      </span>
+                    </div>
+
+                    {activeCountdownRoutesList.length === 0 ? (
+                      <div className="rounded-xl border border-slate-800/80 bg-slate-950/50 px-4 py-3 text-xs text-slate-400">
+                        Nenhuma rota ativa em contagem regressiva.
+                      </div>
+                    ) : (
+                      <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3">
+                        {activeCountdownRoutesList.map((q) => (
+                          <div
+                            key={`countdown-${q.id}`}
+                            onClick={() => {
+                              setSelectedQuoteId(q.id);
+                              setActiveNav('monitoring');
+                            }}
+                            className="cursor-pointer rounded-xl border border-indigo-500/30 bg-slate-950/70 p-3.5 hover:border-indigo-400/60 transition"
+                          >
+                            <div className="flex items-start justify-between gap-2">
+                              <div>
+                                <span className="font-mono text-xs font-bold text-indigo-300">
+                                  {q.code}
+                                </span>
+                                <span className="ml-2 text-xs text-slate-400">
+                                  NF {q.exitInvoiceNumber || '—'}
+                                </span>
+                              </div>
+                              <span className="rounded-full bg-indigo-500/20 border border-indigo-400/35 px-2.5 py-0.5 text-[11px] font-bold text-indigo-200">
+                                {q.daysRemaining === 0
+                                  ? 'Último dia'
+                                  : `Faltam ${q.daysRemaining} ${
+                                      q.daysRemaining === 1 ? 'dia' : 'dias'
+                                    }`}
+                              </span>
+                            </div>
+                            <p className="mt-1.5 truncate text-sm font-semibold text-white">
+                              {q.customerName}
+                            </p>
+                            <p className="text-xs text-slate-400">
+                              {q.destinationCity}/{q.destinationUf} • {q.winnerCarrierName}
+                            </p>
+                            <div className="mt-2.5 flex items-center justify-between border-t border-slate-800 pt-2 text-[11px] text-slate-300">
+                              <span>Previsto: {formatDateBr(q.expectedDate)}</span>
+                              {q.rosaMatch && (
+                                <span className="font-semibold text-rose-300">CNPJ ROSA</span>
+                              )}
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                )}
+
+                {/* 4. Outros Itens que Demandam Atenção (Cobrar, Sem Saída, Divergência NG, Ocorrência) */}
+                {operationalFocus === 'ATTENTION' && (
+                  <div className="space-y-2.5">
+                    <h3 className="text-xs font-bold uppercase tracking-wider text-amber-300">
+                      Todos os Registros que Demandam Atenção ({attentionList.length})
+                    </h3>
+                    <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3">
+                      {attentionList.map((q) => (
                         <div
-                          key={q.id}
-                          className="flex flex-wrap items-center justify-between gap-2 py-3"
+                          key={`att-${q.id}`}
+                          onClick={() => {
+                            setSelectedQuoteId(q.id);
+                            setActiveNav('monitoring');
+                          }}
+                          className="cursor-pointer rounded-xl border border-amber-500/30 bg-slate-950/70 p-3.5 hover:border-amber-400/60 transition"
                         >
-                          <div>
-                            <div className="flex items-center gap-2">
-                              <span className="font-bold text-slate-900">{q.code}</span>
-                              <span className="rounded bg-slate-100 px-2 py-0.5 text-[11px] font-semibold text-slate-700">
-                                {q.monitoringStatus}
-                              </span>
-                              <span
-                                className={`rounded px-1.5 py-0.5 text-[10px] font-bold ${
-                                  audit === 'OK'
-                                    ? 'bg-emerald-100 text-emerald-800'
-                                    : audit === 'NG'
-                                    ? 'bg-rose-100 text-rose-800'
-                                    : 'bg-slate-100 text-slate-600'
-                                }`}
-                              >
-                                {audit}
-                              </span>
-                            </div>
-                            <div className="mt-0.5 text-slate-600">
-                              {q.customerName} • <strong>{q.requester}</strong>
-                            </div>
+                          <div className="flex items-center justify-between gap-2">
+                            <span className="font-mono text-xs font-bold text-amber-300">
+                              {q.code}
+                            </span>
+                            <span className="rounded-full bg-amber-500/20 px-2 py-0.5 text-[11px] font-semibold text-amber-200">
+                              {q.isOverdue
+                                ? `${q.daysOverdue}d atraso`
+                                : q.monitoringStatus}
+                            </span>
                           </div>
-
-                          <div className="text-right">
-                            <div className="font-bold text-slate-900">
-                              {formatCurrencyBrl(getEffectiveQuotedPrice(q))}
-                            </div>
-                            <div className="text-[11px] font-semibold text-slate-500">
-                              {prazoTag}
-                            </div>
-                          </div>
+                          <p className="mt-1.5 truncate text-sm font-semibold text-white">
+                            {q.customerName}
+                          </p>
+                          <p className="text-xs text-slate-400">
+                            {q.destinationCity}/{q.destinationUf} • {q.winnerCarrierName}
+                          </p>
+                          <p className="mt-2 text-[11px] text-amber-200/90 truncate">
+                            {q.occurrenceDetail ||
+                              `Auditoria fatura: ${q.billingAudit} • Saída: ${formatDateBr(
+                                q.expeditionDate
+                              )}`}
+                          </p>
                         </div>
-                      );
-                    })}
+                      ))}
+                    </div>
+                  </div>
+                )}
+              </section>
+
+              {/* Resumo Financeiro e Operacional */}
+              <section className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                <div className="rounded-2xl border border-slate-800 bg-slate-900/70 p-4">
+                  <p className="text-xs text-slate-400">Frete Cotado / Vencedor</p>
+                  <p className="mt-1 text-xl font-bold text-white">
+                    {formatCurrencyBrl(kpis.totalQuotedSpend)}
+                  </p>
+                  <p className="mt-1 text-[11px] text-slate-500">
+                    {kpis.totalQuotes} cotações registradas na base
+                  </p>
+                </div>
+
+                <div className="rounded-2xl border border-slate-800 bg-slate-900/70 p-4">
+                  <p className="text-xs text-slate-400">Frete Faturado (CT-e)</p>
+                  <p className="mt-1 text-xl font-bold text-white">
+                    {formatCurrencyBrl(kpis.totalBilledSpend)}
+                  </p>
+                  <p className="mt-1 text-[11px] text-slate-500">
+                    {kpis.ngBillingCount} divergências (NG) de cobrança
+                  </p>
+                </div>
+
+                <div className="rounded-2xl border border-slate-800 bg-slate-900/70 p-4">
+                  <p className="text-xs text-slate-400">Valor Total em Mercadorias (NF)</p>
+                  <p className="mt-1 text-xl font-bold text-white">
+                    {formatCurrencyBrl(kpis.totalCargoValue)}
+                  </p>
+                  <p className="mt-1 text-[11px] text-slate-500">
+                    {kpis.finishedCount} entregas finalizadas
+                  </p>
+                </div>
+
+                <div className="rounded-2xl border border-slate-800 bg-slate-900/70 p-4">
+                  <p className="text-xs text-slate-400">Alertas CNPJ ROSA Ativos</p>
+                  <p className="mt-1 text-xl font-bold text-rose-300">{kpis.rosaAlertsCount}</p>
+                  <p className="mt-1 text-[11px] text-slate-500">
+                    Exigem confirmação de recebedor/janela
+                  </p>
+                </div>
+              </section>
+
+              {/* Tabela Resumo de Cotações e Rotas */}
+              <section className="rounded-2xl border border-slate-800 bg-slate-900/70 overflow-hidden">
+                <div className="p-4 border-b border-slate-800 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+                  <div>
+                    <h2 className="text-sm font-bold text-white">
+                      Controle Consolidado de Cotações & Rotas
+                    </h2>
+                    <p className="text-xs text-slate-400">
+                      Clique em qualquer linha para inspecionar volumes, propostas e SLA.
+                    </p>
+                  </div>
+
+                  <div className="flex flex-wrap items-center gap-2">
+                    <div className="relative">
+                      <Search className="h-3.5 w-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+                      <input
+                        type="text"
+                        value={searchTerm}
+                        onChange={(e) => setSearchTerm(e.target.value)}
+                        placeholder="Buscar cotação, cliente, NF..."
+                        className="rounded-lg border border-slate-700 bg-slate-950 pl-8 pr-3 py-1.5 text-xs text-white placeholder-slate-500 focus:border-indigo-500 focus:outline-none"
+                      />
+                    </div>
+
+                    <select
+                      value={statusFilter}
+                      onChange={(e) => setStatusFilter(e.target.value)}
+                      className="rounded-lg border border-slate-700 bg-slate-950 px-2.5 py-1.5 text-xs text-slate-200 focus:border-indigo-500 focus:outline-none"
+                    >
+                      <option value="ALL">Todos os status</option>
+                      <option value="Em ROTA">Em ROTA</option>
+                      <option value="COBRAR">COBRAR</option>
+                      <option value="sem saida">sem saida</option>
+                      <option value="FINALIZADO">FINALIZADO</option>
+                      <option value="VALIDA">VALIDA</option>
+                      <option value="INVALIDO">INVALIDO</option>
+                    </select>
+
+                    <button
+                      type="button"
+                      onClick={() => setOnlyRosaFilter((prev) => !prev)}
+                      className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs font-medium transition ${
+                        onlyRosaFilter
+                          ? 'border-rose-500 bg-rose-950/60 text-rose-200'
+                          : 'border-slate-700 bg-slate-950 text-slate-300 hover:border-slate-600'
+                      }`}
+                    >
+                      <ShieldAlert className="h-3.5 w-3.5 text-rose-400" />
+                      <span>CNPJ ROSA</span>
+                    </button>
                   </div>
                 </div>
-              </div>
-            </div>
-          )}
 
-          {/* ==================================================================
-              2. NOVA COTAÇÃO & DISPARO (COTAÇÕES, VOLUMES E GERADOR DE E-MAIL)
-          ================================================================== */}
-          {activeNav === 'quote-email' && (
-            <div className="space-y-6">
-              {/* Filtros */}
-              <div className="flex flex-col gap-3 rounded-xl border border-slate-200 bg-white p-4 shadow-xs md:flex-row md:items-center md:justify-between">
-                <div className="relative flex-1">
-                  <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
-                  <input
-                    type="text"
-                    value={searchTerm}
-                    onChange={(e) => setSearchTerm(e.target.value)}
-                    placeholder="Buscar por código (26/0001), cliente, solicitante, cidade, CNPJ ou NF..."
-                    className="w-full rounded-lg border border-slate-300 bg-slate-50 py-2 pl-9 pr-3 text-sm text-slate-800 outline-none focus:border-sky-500 focus:bg-white"
-                  />
-                </div>
-
-                <div className="flex flex-wrap items-center gap-2">
-                  <span className="inline-flex items-center gap-1 text-xs font-semibold text-slate-500">
-                    <Filter className="h-3.5 w-3.5" /> Status:
-                  </span>
-                  <select
-                    value={statusFilter}
-                    onChange={(e) => setStatusFilter(e.target.value)}
-                    className="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 outline-none focus:border-sky-500"
-                  >
-                    <option value="ALL">Todos</option>
-                    <option value="VALIDA">VALIDA</option>
-                    <option value="Em ROTA">Em ROTA</option>
-                    <option value="COBRAR">COBRAR</option>
-                    <option value="FINALIZADO">FINALIZADO</option>
-                    <option value="sem saida">sem saida</option>
-                    <option value="INVALIDO">INVALIDO</option>
-                  </select>
-
-                  <button
-                    type="button"
-                    onClick={() => setOnlyRosaFilter((prev) => !prev)}
-                    className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-semibold transition ${
-                      onlyRosaFilter
-                        ? 'border-rose-500 bg-rose-600 text-white'
-                        : 'border-rose-200 bg-rose-50 text-rose-700 hover:bg-rose-100'
-                    }`}
-                  >
-                    <ShieldAlert className="h-3.5 w-3.5" />
-                    Apenas CNPJ ROSA
-                  </button>
-                </div>
-              </div>
-
-              {/* Tabela de Cotações */}
-              <div className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xs">
                 <div className="overflow-x-auto">
-                  <table className="min-w-full divide-y divide-slate-200 text-left text-xs sm:text-sm">
-                    <thead className="bg-slate-50 text-[11px] font-bold uppercase tracking-wider text-slate-600">
-                      <tr>
-                        <th className="px-4 py-3">Cotação / Data</th>
-                        <th className="px-4 py-3">Solicitante / Pag</th>
-                        <th className="px-4 py-3">Cliente / Destino</th>
-                        <th className="px-4 py-3">Vol / Peso / m³</th>
-                        <th className="px-4 py-3">Preferência</th>
-                        <th className="px-4 py-3">Vencedora / Valor</th>
-                        <th className="px-4 py-3">Previsão SLA</th>
-                        <th className="px-4 py-3 text-right">Ações</th>
+                  <table className="w-full text-left border-collapse text-xs">
+                    <thead>
+                      <tr className="border-b border-slate-800 bg-slate-950/60 text-[11px] uppercase tracking-wider text-slate-400">
+                        <th className="py-3 px-3">Cotação</th>
+                        <th className="py-3 px-3">Solicitante</th>
+                        <th className="py-3 px-3">Destino / Cliente</th>
+                        <th className="py-3 px-3">Carga / Peso / m³</th>
+                        <th className="py-3 px-3">Vencedora / Frete</th>
+                        <th className="py-3 px-3">Saída / Previsão</th>
+                        <th className="py-3 px-3">Prazo / Situação</th>
+                        <th className="py-3 px-3 text-right">Ações</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-slate-100">
+                    <tbody className="divide-y divide-slate-800/70">
                       {filteredQuotes.map((q) => {
-                        const rosaAlert =
-                          findRosaAlert(q.recipientCnpj, q.customerName) ||
-                          findRosaAlert(q.senderCnpj);
                         const isSelected = selectedQuote?.id === q.id;
-                        const effectivePrice = getEffectiveQuotedPrice(q);
-                        const expectedDate = calculateExpectedDeliveryDate(
-                          q.expeditionDate,
-                          q.deliveryDays,
-                          holidays
-                        );
-
                         return (
                           <tr
                             key={q.id}
-                            onClick={() => {
-                              setSelectedQuoteId(q.id);
-                              setEmailQuoteId(q.id);
-                            }}
+                            onClick={() => setSelectedQuoteId(q.id)}
                             className={`cursor-pointer transition ${
-                              rosaAlert
-                                ? 'bg-rose-50/70 hover:bg-rose-100/70'
-                                : isSelected
-                                ? 'bg-sky-50/70'
-                                : 'hover:bg-slate-50'
+                              isSelected ? 'bg-indigo-950/30' : 'hover:bg-slate-800/40'
                             }`}
                           >
-                            <td className="px-4 py-3 align-top">
-                              <div className="font-bold text-slate-900">{q.code}</div>
-                              <div className="text-xs text-slate-500">
+                            <td className="py-3 px-3 font-mono font-semibold text-indigo-300 whitespace-nowrap">
+                              {q.code}
+                              <div className="text-[10px] font-sans font-normal text-slate-500">
                                 {formatDateBr(q.requestDate)}
                               </div>
                             </td>
-
-                            <td className="px-4 py-3 align-top">
-                              <div className="font-semibold text-slate-800">{q.requester}</div>
-                              <span className="mt-1 inline-block rounded bg-slate-100 px-1.5 py-0.5 text-[11px] font-medium text-slate-600">
-                                {q.paymentMode.includes('FOB') ? 'FOB' : 'CIF'}
-                              </span>
+                            <td className="py-3 px-3 whitespace-nowrap">
+                              <span className="font-semibold text-slate-200">{q.requester}</span>
+                              <div className="text-[10px] text-slate-400">{q.paymentMode}</div>
                             </td>
-
-                            <td className="max-w-xs px-4 py-3 align-top">
-                              <div className="flex items-start gap-1.5">
-                                {rosaAlert && (
-                                  <span className="mt-0.5 inline-flex shrink-0 items-center rounded bg-pink-600 px-1.5 py-0.5 text-[10px] font-extrabold text-white">
+                            <td className="py-3 px-3 max-w-[260px]">
+                              <div className="flex items-center gap-1.5">
+                                <span className="truncate font-semibold text-white">
+                                  {q.customerName}
+                                </span>
+                                {q.rosaMatch && (
+                                  <span className="shrink-0 rounded bg-rose-500/20 border border-rose-500/40 px-1.5 py-0.5 text-[10px] font-bold text-rose-300">
                                     ROSA
                                   </span>
                                 )}
-                                <div>
-                                  <div className="line-clamp-1 font-semibold text-slate-900">
-                                    {q.customerName}
-                                  </div>
-                                  <div className="text-xs text-slate-500">
-                                    {q.destinationCity} - {q.destinationUf} • {q.recipientCnpj}
-                                  </div>
-                                </div>
+                              </div>
+                              <div className="text-[11px] text-slate-400">
+                                {q.destinationCity}/{q.destinationUf}
                               </div>
                             </td>
-
-                            <td className="whitespace-nowrap px-4 py-3 align-top">
-                              <div className="font-semibold text-slate-800">
-                                {q.volumes.length} vol • {getTotalWeightKg(q.volumes).toFixed(2)} kg
+                            <td className="py-3 px-3 whitespace-nowrap text-slate-300">
+                              <div>
+                                {q.volumes.length} vol • {q.totalWeight.toFixed(2)} kg
                               </div>
-                              <div className="text-xs text-slate-500">
-                                {getTotalCubageM3(q.volumes).toFixed(4)} m³ • {q.boxType}
+                              <div className="text-[11px] text-slate-400">
+                                {q.totalCubage.toFixed(4)} m³ • NF {formatCurrencyBrl(q.invoiceValue)}
                               </div>
                             </td>
-
-                            <td className="whitespace-nowrap px-4 py-3 align-top">
-                              <span className="rounded-md bg-indigo-50 px-2 py-1 text-xs font-semibold text-indigo-700 ring-1 ring-indigo-200/70">
-                                {q.preference}
+                            <td className="py-3 px-3 whitespace-nowrap">
+                              <div className="font-medium text-emerald-300">
+                                {q.winnerCarrierName}
+                              </div>
+                              <div className="text-slate-200 font-semibold">
+                                {formatCurrencyBrl(q.effectivePrice)}
+                              </div>
+                            </td>
+                            <td className="py-3 px-3 whitespace-nowrap text-slate-300">
+                              <div>Saída: {formatDateBr(q.expeditionDate)}</div>
+                              <div className="text-[11px] text-slate-400">
+                                Prev: {formatDateBr(q.expectedDate)} ({q.deliveryDays}d)
+                              </div>
+                            </td>
+                            <td className="py-3 px-3 whitespace-nowrap">
+                              <span
+                                className={`inline-flex rounded-full px-2 py-0.5 text-[11px] font-semibold ${
+                                  q.isOverdue
+                                    ? 'bg-rose-500/20 text-rose-300 border border-rose-500/40'
+                                    : q.isDueToday
+                                    ? 'bg-sky-500/20 text-sky-300 border border-sky-500/40'
+                                    : q.monitoringStatus === 'FINALIZADO'
+                                    ? 'bg-emerald-500/20 text-emerald-300'
+                                    : q.monitoringStatus === 'COBRAR'
+                                    ? 'bg-amber-500/20 text-amber-300'
+                                    : 'bg-indigo-500/20 text-indigo-300'
+                                }`}
+                              >
+                                {q.isOverdue
+                                  ? `Atrasado (${q.daysOverdue}d)`
+                                  : q.isDueToday
+                                  ? 'Vence Hoje'
+                                  : q.isActiveRoute && q.daysRemaining !== null
+                                  ? `${q.monitoringStatus} • ${q.daysRemaining}d`
+                                  : q.monitoringStatus}
                               </span>
-                              <div className="mt-1 text-[11px] text-slate-500">{q.modal}</div>
                             </td>
-
-                            <td className="whitespace-nowrap px-4 py-3 align-top">
-                              <div className="font-semibold text-slate-800">
-                                {q.winnerCarrierName || '—'}
-                              </div>
-                              <div className="text-xs font-bold text-emerald-700">
-                                {formatCurrencyBrl(effectivePrice)}
-                              </div>
-                            </td>
-
-                            <td className="whitespace-nowrap px-4 py-3 align-top">
-                              <div className="text-xs font-semibold text-slate-800">
-                                {expectedDate ? formatDateBr(expectedDate) : 'sem saida'}
-                              </div>
-                              <div className="text-[11px] text-slate-500">
-                                {q.deliveryDays} dia(s) útil(eis)
-                              </div>
-                            </td>
-
                             <td
-                              className="whitespace-nowrap px-4 py-3 text-right align-top"
+                              className="py-3 px-3 text-right whitespace-nowrap"
                               onClick={(e) => e.stopPropagation()}
                             >
                               <button
                                 type="button"
                                 onClick={() => openEditQuoteModal(q)}
-                                className="rounded-lg border border-slate-300 bg-white p-1.5 text-slate-700 transition hover:bg-slate-100"
+                                className="rounded-lg border border-slate-700 bg-slate-800/80 p-1.5 text-slate-300 hover:text-white hover:border-slate-500"
                                 title="Editar cotação"
                               >
                                 <Edit3 className="h-3.5 w-3.5" />
@@ -2360,424 +2399,986 @@ export function App() {
                     </tbody>
                   </table>
                 </div>
-              </div>
+              </section>
 
-              {/* Detalhe da Cotação + Comparativo + Gerador de E-mail */}
+              {/* Detalhe da Cotação Selecionada */}
               {selectedQuote && (
-                <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
-                  <div className="space-y-4 rounded-xl border border-slate-200 bg-white p-5 shadow-xs lg:col-span-6">
-                    <div className="flex items-center justify-between border-b border-slate-100 pb-3">
-                      <div>
-                        <span className="text-xs font-bold uppercase tracking-wider text-sky-600">
-                          Volumes & Comparativo
-                        </span>
-                        <h3 className="text-base font-bold text-slate-900">
-                          Cotação {selectedQuote.code} • {selectedQuote.preference}
-                        </h3>
-                      </div>
-                      <span className="rounded-lg bg-slate-100 px-2.5 py-1 text-xs font-bold text-slate-700">
-                        {selectedQuote.volumes.length} vol • {getTotalWeightKg(selectedQuote.volumes).toFixed(2)} kg •{' '}
-                        {getTotalCubageM3(selectedQuote.volumes).toFixed(4)} m³
+                <section className="rounded-2xl border border-slate-800 bg-slate-900/70 p-5 space-y-4">
+                  <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800 pb-3">
+                    <div>
+                      <span className="font-mono text-xs font-bold text-indigo-300">
+                        COTAÇÃO {selectedQuote.code}
                       </span>
+                      <h3 className="text-base font-bold text-white">
+                        {selectedQuote.customerName} ({selectedQuote.destinationCity}/
+                        {selectedQuote.destinationUf})
+                      </h3>
                     </div>
-
-                    {(() => {
-                      const rosa = findRosaAlert(
-                        selectedQuote.recipientCnpj,
-                        selectedQuote.customerName
-                      );
-                      if (!rosa) return null;
-                      return (
-                        <div className="rounded-lg border border-pink-300 bg-pink-50 p-3 text-xs text-pink-950">
-                          <div className="flex items-center gap-1.5 font-bold text-pink-700">
-                            <AlertTriangle className="h-4 w-4 shrink-0" />
-                            ALERTA CNPJ ROSA — {rosa.rosaProblem}
-                          </div>
-                          <p className="mt-1 leading-relaxed">{rosa.rosaSolution}</p>
-                        </div>
-                      );
-                    })()}
-
-                    <div className="overflow-x-auto">
-                      <table className="min-w-full divide-y divide-slate-200 text-xs">
-                        <thead className="bg-slate-50 font-bold text-slate-600">
-                          <tr>
-                            <th className="px-3 py-2">Transportadora</th>
-                            <th className="px-3 py-2 text-right">Valor</th>
-                            <th className="px-3 py-2 text-center">Vencedora</th>
-                          </tr>
-                        </thead>
-                        <tbody className="divide-y divide-slate-100">
-                          {selectedQuote.proposals.map((prop) => {
-                            const isWinner = selectedQuote.winnerCarrierName === prop.carrierName;
-                            return (
-                              <tr
-                                key={prop.carrierCode}
-                                className={isWinner ? 'bg-emerald-50/70' : 'hover:bg-slate-50'}
-                              >
-                                <td className="px-3 py-2 font-semibold text-slate-800">
-                                  {prop.carrierName}
-                                </td>
-                                <td className="px-3 py-2 text-right font-bold text-slate-900">
-                                  {formatCurrencyBrl(prop.price)}
-                                </td>
-                                <td className="px-3 py-2 text-center">
-                                  <button
-                                    type="button"
-                                    onClick={() =>
-                                      updateQuoteField(
-                                        selectedQuote.id,
-                                        'winnerCarrierName',
-                                        prop.carrierName
-                                      )
-                                    }
-                                    className={`rounded-md px-2.5 py-1 text-xs font-semibold transition ${
-                                      isWinner
-                                        ? 'bg-emerald-600 text-white'
-                                        : 'border border-slate-300 bg-white text-slate-700 hover:bg-slate-100'
-                                    }`}
-                                  >
-                                    {isWinner ? 'Selecionada' : 'Escolher'}
-                                  </button>
-                                </td>
-                              </tr>
-                            );
-                          })}
-                        </tbody>
-                      </table>
-                    </div>
-
-                    <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-amber-200 bg-amber-50/60 p-3 text-xs">
-                      <span className="font-bold text-amber-900">RENEGOCIAÇÃO (R$):</span>
-                      <input
-                        type="number"
-                        step="0.01"
-                        value={selectedQuote.renegotiationPrice ?? ''}
-                        onChange={(e) =>
-                          updateQuoteField(
-                            selectedQuote.id,
-                            'renegotiationPrice',
-                            e.target.value === '' ? null : Number(e.target.value)
-                          )
-                        }
-                        placeholder="Sem renegociação"
-                        className="w-36 rounded-lg border border-amber-300 bg-white px-2.5 py-1 font-bold text-slate-900"
-                      />
+                    <div className="flex items-center gap-2">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setEmailQuoteId(selectedQuote.id);
+                          setActiveNav('quote-email');
+                        }}
+                        className="inline-flex items-center gap-1.5 rounded-lg border border-slate-700 bg-slate-800 px-3 py-1.5 text-xs font-medium text-slate-200 hover:bg-slate-700"
+                      >
+                        <Send className="h-3.5 w-3.5" />
+                        <span>Gerar E-mail</span>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => openEditQuoteModal(selectedQuote)}
+                        className="inline-flex items-center gap-1.5 rounded-lg bg-indigo-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-indigo-500"
+                      >
+                        <Edit3 className="h-3.5 w-3.5" />
+                        <span>Editar Cotação</span>
+                      </button>
                     </div>
                   </div>
 
-                  {/* Gerador de E-mail (DADOS PARA E-MAL) */}
-                  {emailQuote && (
-                    <div className="space-y-3.5 rounded-xl border border-slate-200 bg-white p-5 shadow-xs lg:col-span-6">
-                      <div className="flex items-center justify-between border-b border-slate-100 pb-3">
-                        <div className="flex items-center gap-2">
-                          <Send className="h-4 w-4 text-sky-600" />
-                          <h3 className="text-base font-bold text-slate-900">
-                            Disparo / Prévia de E-mail ({emailQuote.code})
-                          </h3>
-                        </div>
-                        <button
-                          type="button"
-                          onClick={() => copyText(`${emailSubject}\n\n${emailBody}`, 'full')}
-                          className="inline-flex items-center gap-1.5 rounded-lg bg-slate-900 px-3 py-1.5 text-xs font-semibold text-white hover:bg-slate-800"
-                        >
-                          <Copy className="h-3.5 w-3.5" />
-                          {copiedKey === 'full' ? 'Copiado!' : 'Copiar E-mail'}
-                        </button>
-                      </div>
-
-                      <div className="flex flex-wrap gap-1.5">
-                        {carriers
-                          .filter((carrier) => carrier.active)
-                          .map((carrier) => {
-                            const checked = selectedCarrierCodes.includes(carrier.code);
-                            return (
-                              <button
-                                key={carrier.code}
-                                type="button"
-                                onClick={() =>
-                                  setSelectedCarrierCodes((prev) =>
-                                    prev.includes(carrier.code)
-                                      ? prev.filter((item) => item !== carrier.code)
-                                      : [...prev, carrier.code]
-                                  )
-                                }
-                                className={`rounded-lg border px-2.5 py-1 text-xs font-semibold transition ${
-                                  checked
-                                    ? 'border-sky-400 bg-sky-50 text-sky-900'
-                                    : 'border-slate-200 bg-white text-slate-500'
-                                }`}
-                              >
-                                {carrier.name}
-                              </button>
-                            );
-                          })}
-                      </div>
-
-                      <label className="flex items-center gap-2 text-xs text-slate-700">
-                        <input
-                          type="checkbox"
-                          checked={includeRequesterCopy}
-                          onChange={(e) => setIncludeRequesterCopy(e.target.checked)}
-                          className="rounded border-slate-300 text-sky-600"
-                        />
-                        <span>
-                          Copiar solicitante <strong>{emailQuote.requester}</strong> ({emailQuote.requesterEmail})
-                        </span>
-                      </label>
-
-                      <div className="rounded-lg border border-slate-200 bg-slate-50 p-2.5 text-xs">
-                        <div className="font-bold text-slate-500">PARA:</div>
-                        <div className="mt-0.5 break-all font-mono text-[11px] text-slate-700">
-                          {emailToRecipients || 'Selecione ao menos uma transportadora.'}
-                        </div>
-                        <div className="mt-2 font-bold text-slate-500">ASSUNTO:</div>
-                        <div className="mt-0.5 font-bold text-slate-900">{emailSubject}</div>
-                      </div>
-
-                      <pre className="max-h-56 overflow-y-auto whitespace-pre-wrap rounded-lg border border-slate-200 bg-slate-50 p-3 font-sans text-xs leading-relaxed text-slate-800">
-                        {emailBody}
-                      </pre>
+                  {selectedQuote.rosaMatch && (
+                    <div className="rounded-xl border border-rose-500/40 bg-rose-950/30 p-3.5 text-xs text-rose-200">
+                      <p className="font-bold uppercase">
+                        Alerta CNPJ ROSA — {selectedQuote.rosaMatch.rosaProblem}
+                      </p>
+                      <p className="mt-1 text-rose-100/90">
+                        {selectedQuote.rosaMatch.rosaSolution}
+                      </p>
                     </div>
                   )}
-                </div>
+
+                  <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 text-xs">
+                    <div className="rounded-xl border border-slate-800 bg-slate-950/60 p-3.5 space-y-1.5">
+                      <p className="font-bold uppercase tracking-wider text-slate-400">
+                        Carga & Cubagem
+                      </p>
+                      <p className="text-slate-200">
+                        <span className="text-slate-400">Mercadoria:</span>{' '}
+                        {selectedQuote.cargoContent}
+                      </p>
+                      <p className="text-slate-200">
+                        <span className="text-slate-400">Embalagem:</span> {selectedQuote.boxType}
+                      </p>
+                      <p className="text-slate-200">
+                        <span className="text-slate-400">Total:</span>{' '}
+                        {selectedQuote.volumes.length} vol •{' '}
+                        {selectedQuote.totalWeight.toFixed(2)} kg •{' '}
+                        {selectedQuote.totalCubage.toFixed(4)} m³
+                      </p>
+                      {selectedQuote.carrierNote && (
+                        <p className="pt-1 text-amber-200/90">
+                          Obs: {selectedQuote.carrierNote}
+                        </p>
+                      )}
+                    </div>
+
+                    <div className="rounded-xl border border-slate-800 bg-slate-950/60 p-3.5 space-y-2">
+                      <p className="font-bold uppercase tracking-wider text-slate-400">
+                        Propostas das Transportadoras
+                      </p>
+                      <div className="space-y-1.5">
+                        {selectedQuote.proposals.map((p) => {
+                          const isWin = p.carrierName === selectedQuote.winnerCarrierName;
+                          return (
+                            <div
+                              key={`${selectedQuote.id}-${p.carrierCode}-${p.carrierName}`}
+                              className={`flex items-center justify-between rounded-lg px-2.5 py-1.5 ${
+                                isWin
+                                  ? 'bg-emerald-950/40 border border-emerald-500/30 text-emerald-200'
+                                  : 'bg-slate-900 text-slate-300'
+                              }`}
+                            >
+                              <span className="font-medium">
+                                {p.carrierName} {p.days ? `(${p.days}d)` : ''}
+                              </span>
+                              <span className="font-semibold">
+                                {formatCurrencyBrl(p.price)}
+                              </span>
+                            </div>
+                          );
+                        })}
+                      </div>
+                    </div>
+
+                    <div className="rounded-xl border border-slate-800 bg-slate-950/60 p-3.5 space-y-1.5">
+                      <p className="font-bold uppercase tracking-wider text-slate-400">
+                        Expedição, SLA & Auditoria
+                      </p>
+                      <p className="text-slate-200">
+                        <span className="text-slate-400">NF Saída:</span>{' '}
+                        {selectedQuote.exitInvoiceNumber || '—'} |{' '}
+                        <span className="text-slate-400">CT-e:</span>{' '}
+                        {selectedQuote.cteNumber || '—'}
+                      </p>
+                      <p className="text-slate-200">
+                        <span className="text-slate-400">Saída:</span>{' '}
+                        {formatDateBr(selectedQuote.expeditionDate)} →{' '}
+                        <span className="text-slate-400">Previsto:</span>{' '}
+                        {formatDateBr(selectedQuote.expectedDate)}
+                      </p>
+                      <p className="text-slate-200">
+                        <span className="text-slate-400">Cotado:</span>{' '}
+                        {formatCurrencyBrl(selectedQuote.effectivePrice)} |{' '}
+                        <span className="text-slate-400">Faturado:</span>{' '}
+                        {formatCurrencyBrl(selectedQuote.billedPrice)} (
+                        <span
+                          className={
+                            selectedQuote.billingAudit === 'OK'
+                              ? 'text-emerald-300 font-bold'
+                              : selectedQuote.billingAudit === 'NG'
+                              ? 'text-rose-300 font-bold'
+                              : 'text-slate-400'
+                          }
+                        >
+                          {selectedQuote.billingAudit}
+                        </span>
+                        )
+                      </p>
+                    </div>
+                  </div>
+                </section>
               )}
             </div>
           )}
 
-          {/* ==================================================================
-              3. MONITORAMENTO DE ENTREGAS (MONIT.ENTREGAS)
-          ================================================================== */}
-          {activeNav === 'monitoring' && (
-            <div className="space-y-4">
-              <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-200 bg-white p-4 shadow-xs">
-                <div>
-                  <h2 className="text-base font-bold text-slate-900">
-                    Monitoramento de Entregas, SLA & Conferência de Cobrança
-                  </h2>
-                  <p className="text-xs text-slate-500">
-                    Previsão em dias úteis descontando feriados cadastrados. Conferência compara Valor Cobrado vs. Cotado (OK / NG / OFF).
-                  </p>
+          {/* =====================================================================
+              ABA 2: NOVA COTAÇÃO & DISPARO DE E-MAIL
+             ===================================================================== */}
+          {activeNav === 'quote-email' && (
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+              <div className="lg:col-span-5 rounded-2xl border border-slate-800 bg-slate-900/70 p-5 space-y-4">
+                <div className="flex items-center justify-between">
+                  <div>
+                    <h2 className="text-base font-bold text-white">
+                      Gerador de E-mail de Cotação
+                    </h2>
+                    <p className="text-xs text-slate-400">
+                      Selecione a cotação e as transportadoras para montar o disparo.
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={openNewQuoteModal}
+                    className="inline-flex items-center gap-1 rounded-lg bg-indigo-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-indigo-500"
+                  >
+                    <Plus className="h-3.5 w-3.5" />
+                    <span>Nova</span>
+                  </button>
                 </div>
-                <div className="flex flex-wrap items-center gap-2 text-xs">
-                  <span className="rounded bg-emerald-100 px-2 py-1 font-bold text-emerald-800">OK</span>
-                  <span className="rounded bg-rose-100 px-2 py-1 font-bold text-rose-800">NG</span>
-                  <span className="rounded bg-slate-100 px-2 py-1 font-bold text-slate-700">OFF</span>
+
+                <div>
+                  <label className="block text-xs font-semibold text-slate-300 mb-1">
+                    Cotação Base
+                  </label>
+                  <select
+                    value={emailQuoteId}
+                    onChange={(e) => setEmailQuoteId(e.target.value)}
+                    className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-xs text-white focus:border-indigo-500 focus:outline-none"
+                  >
+                    {quotes.map((q) => (
+                      <option key={q.id} value={q.id}>
+                        {q.code} — {q.customerName} ({q.destinationCity}/{q.destinationUf})
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
+                {emailClientRosa && (
+                  <div className="rounded-xl border border-rose-500/40 bg-rose-950/30 p-3 text-xs text-rose-200">
+                    <p className="font-bold">⚠️ Destino em CNPJ ROSA</p>
+                    <p className="mt-1">{emailClientRosa.rosaSolution}</p>
+                  </div>
+                )}
+
+                <div>
+                  <div className="flex items-center justify-between mb-2">
+                    <span className="text-xs font-semibold text-slate-300">
+                      Transportadoras ({selectedEmailCarriers.length} selecionadas)
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setSelectedEmailCarriers((prev) =>
+                          prev.length === carriers.length
+                            ? []
+                            : carriers.filter((c) => c.active).map((c) => c.code)
+                        )
+                      }
+                      className="text-[11px] font-semibold text-indigo-400 hover:text-indigo-300"
+                    >
+                      {selectedEmailCarriers.length === carriers.length
+                        ? 'Desmarcar todas'
+                        : 'Selecionar ativas'}
+                    </button>
+                  </div>
+
+                  <div className="max-h-64 overflow-y-auto space-y-1.5 pr-1">
+                    {carriers.map((c) => {
+                      const checked = selectedEmailCarriers.includes(c.code);
+                      return (
+                        <label
+                          key={c.code}
+                          className={`flex items-start gap-2.5 rounded-xl border p-2.5 text-xs cursor-pointer transition ${
+                            checked
+                              ? 'border-indigo-500/50 bg-indigo-950/25 text-white'
+                              : 'border-slate-800 bg-slate-950/50 text-slate-400 hover:border-slate-700'
+                          }`}
+                        >
+                          <input
+                            type="checkbox"
+                            checked={checked}
+                            onChange={() =>
+                              setSelectedEmailCarriers((prev) =>
+                                prev.includes(c.code)
+                                  ? prev.filter((x) => x !== c.code)
+                                  : [...prev, c.code]
+                              )
+                            }
+                            className="mt-0.5 rounded border-slate-600 bg-slate-900 text-indigo-600"
+                          />
+                          <div className="min-w-0 flex-1">
+                            <div className="flex items-center justify-between gap-2">
+                              <span className="font-semibold truncate">{c.name}</span>
+                              {!c.active && (
+                                <span className="text-[10px] text-rose-400">Inativa</span>
+                              )}
+                            </div>
+                            <p className="truncate text-[11px] text-slate-400">
+                              {c.defaultEmails}
+                            </p>
+                          </div>
+                        </label>
+                      );
+                    })}
+                  </div>
                 </div>
               </div>
 
-              <div className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xs">
-                <div className="overflow-x-auto">
-                  <table className="min-w-full divide-y divide-slate-200 text-left text-xs">
-                    <thead className="bg-slate-50 text-[11px] font-bold uppercase tracking-wider text-slate-600">
-                      <tr>
-                        <th className="px-3 py-3">Cotação / Cliente</th>
-                        <th className="px-3 py-3">Vencedora / Modal</th>
-                        <th className="px-3 py-3">Saída / Prazo</th>
-                        <th className="px-3 py-3">NF Saída / CT-e</th>
-                        <th className="px-3 py-3">Previsão Entrega</th>
-                        <th className="px-3 py-3">Cotado vs Cobrado</th>
-                        <th className="px-3 py-3">Status</th>
-                        <th className="px-3 py-3">Ocorrência</th>
-                        <th className="px-3 py-3 text-right">Portal</th>
+              <div className="lg:col-span-7 rounded-2xl border border-slate-800 bg-slate-900/70 p-5 flex flex-col">
+                <div className="flex items-center justify-between gap-2 mb-3">
+                  <div>
+                    <h3 className="text-sm font-bold text-white">Prévia do E-mail</h3>
+                    <p className="text-xs text-slate-400">
+                      Pronto para copiar ou abrir no cliente de e-mail padrão.
+                    </p>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={handleCopyEmail}
+                      className="inline-flex items-center gap-1.5 rounded-lg border border-slate-700 bg-slate-800 px-3 py-1.5 text-xs font-medium text-slate-200 hover:bg-slate-700"
+                    >
+                      <Copy className="h-3.5 w-3.5" />
+                      <span>{copiedEmail ? 'Copiado!' : 'Copiar texto'}</span>
+                    </button>
+                    <a
+                      href={`mailto:?subject=${encodeURIComponent(
+                        `Cotação de Frete ${emailQuote?.code || ''} - ${
+                          emailQuote?.destinationCity || ''
+                        }`
+                      )}&body=${encodeURIComponent(generatedEmailText)}`}
+                      className="inline-flex items-center gap-1.5 rounded-lg bg-indigo-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-indigo-500"
+                    >
+                      <ArrowUpRight className="h-3.5 w-3.5" />
+                      <span>Abrir no E-mail</span>
+                    </a>
+                  </div>
+                </div>
+
+                <pre className="flex-1 whitespace-pre-wrap rounded-xl border border-slate-800 bg-slate-950 p-4 font-mono text-xs leading-relaxed text-slate-200 overflow-x-auto">
+                  {generatedEmailText}
+                </pre>
+              </div>
+            </div>
+          )}
+
+          {/* =====================================================================
+              ABA 3: MONITORAMENTO DE ENTREGAS, SLA & OCORRÊNCIAS
+             ===================================================================== */}
+          {activeNav === 'monitoring' && (
+            <div className="space-y-4">
+              <div className="rounded-2xl border border-slate-800 bg-slate-900/70 p-4 flex flex-wrap items-center justify-between gap-3">
+                <div>
+                  <h2 className="text-base font-bold text-white">
+                    Monitoramento de Rotas, Prazo Útil & Auditoria de CT-e
+                  </h2>
+                  <p className="text-xs text-slate-400">
+                    Atualize data de saída, NF, CT-e, valor faturado, status e ocorrências.
+                  </p>
+                </div>
+                <div className="flex items-center gap-2">
+                  <Filter className="h-4 w-4 text-slate-400" />
+                  <select
+                    value={statusFilter}
+                    onChange={(e) => setStatusFilter(e.target.value)}
+                    className="rounded-lg border border-slate-700 bg-slate-950 px-3 py-1.5 text-xs text-slate-200"
+                  >
+                    <option value="ALL">Todos os status</option>
+                    <option value="Em ROTA">Em ROTA</option>
+                    <option value="COBRAR">COBRAR</option>
+                    <option value="sem saida">sem saida</option>
+                    <option value="FINALIZADO">FINALIZADO</option>
+                    <option value="VALIDA">VALIDA</option>
+                    <option value="INVALIDO">INVALIDO</option>
+                  </select>
+                </div>
+              </div>
+
+              <div className="space-y-3">
+                {filteredQuotes.map((q) => (
+                  <div
+                    key={q.id}
+                    className={`rounded-2xl border p-4 transition ${
+                      q.isOverdue
+                        ? 'border-rose-500/40 bg-rose-950/15'
+                        : q.isDueToday
+                        ? 'border-sky-500/40 bg-sky-950/15'
+                        : 'border-slate-800 bg-slate-900/70'
+                    }`}
+                  >
+                    <div className="flex flex-wrap items-start justify-between gap-3 pb-3 border-b border-slate-800/80">
+                      <div>
+                        <div className="flex flex-wrap items-center gap-2">
+                          <span className="font-mono text-xs font-bold text-indigo-300">
+                            {q.code}
+                          </span>
+                          <span className="text-sm font-bold text-white">{q.customerName}</span>
+                          {q.rosaMatch && (
+                            <span className="rounded-full bg-rose-500/20 border border-rose-500/40 px-2 py-0.5 text-[10px] font-bold text-rose-300">
+                              CNPJ ROSA
+                            </span>
+                          )}
+                          {q.isOverdue && (
+                            <span className="rounded-full bg-rose-500/25 border border-rose-400/50 px-2.5 py-0.5 text-[11px] font-bold text-rose-200">
+                              {q.daysOverdue} {q.daysOverdue === 1 ? 'dia' : 'dias'} acima do prazo
+                            </span>
+                          )}
+                          {q.isDueToday && (
+                            <span className="rounded-full bg-sky-500/25 border border-sky-400/50 px-2.5 py-0.5 text-[11px] font-bold text-sky-200">
+                              Entrega prevista hoje
+                            </span>
+                          )}
+                          {q.isActiveRoute && !q.isOverdue && !q.isDueToday && q.daysRemaining !== null && (
+                            <span className="rounded-full bg-indigo-500/20 border border-indigo-400/40 px-2.5 py-0.5 text-[11px] font-semibold text-indigo-200">
+                              Faltam {q.daysRemaining}{' '}
+                              {q.daysRemaining === 1 ? 'dia' : 'dias'}
+                            </span>
+                          )}
+                        </div>
+                        <p className="mt-1 text-xs text-slate-400">
+                          {q.destinationCity}/{q.destinationUf} • Solicitante: {q.requester} •
+                          Transportadora: <strong className="text-slate-200">{q.winnerCarrierName}</strong> •
+                          Prazo: {q.deliveryDays}d úteis • Previsto:{' '}
+                          <strong className="text-slate-200">{formatDateBr(q.expectedDate)}</strong>
+                        </p>
+                      </div>
+
+                      <div className="flex items-center gap-2">
+                        <span
+                          className={`rounded-lg px-2.5 py-1 text-xs font-bold ${
+                            q.billingAudit === 'OK'
+                              ? 'bg-emerald-500/20 text-emerald-300'
+                              : q.billingAudit === 'NG'
+                              ? 'bg-rose-500/20 text-rose-300'
+                              : 'bg-slate-800 text-slate-400'
+                          }`}
+                        >
+                          Fatura: {q.billingAudit}
+                        </span>
+                      </div>
+                    </div>
+
+                    <div className="mt-3 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3 text-xs">
+                      <div>
+                        <label className="block text-[11px] text-slate-400 mb-1">
+                          Data de Saída
+                        </label>
+                        <input
+                          type="date"
+                          value={q.expeditionDate || ''}
+                          onChange={(e) =>
+                            handleUpdateMonitoring(q.id, {
+                              expeditionDate: e.target.value ? e.target.value : null,
+                            })
+                          }
+                          className="w-full rounded-lg border border-slate-700 bg-slate-950 px-2.5 py-1.5 text-white"
+                        />
+                      </div>
+
+                      <div>
+                        <label className="block text-[11px] text-slate-400 mb-1">NF de Saída</label>
+                        <input
+                          type="text"
+                          value={q.exitInvoiceNumber}
+                          onChange={(e) =>
+                            handleUpdateMonitoring(q.id, { exitInvoiceNumber: e.target.value })
+                          }
+                          placeholder="Ex: 63700"
+                          className="w-full rounded-lg border border-slate-700 bg-slate-950 px-2.5 py-1.5 text-white"
+                        />
+                      </div>
+
+                      <div>
+                        <label className="block text-[11px] text-slate-400 mb-1">CT-e</label>
+                        <input
+                          type="text"
+                          value={q.cteNumber}
+                          onChange={(e) =>
+                            handleUpdateMonitoring(q.id, { cteNumber: e.target.value })
+                          }
+                          placeholder="Número CT-e"
+                          className="w-full rounded-lg border border-slate-700 bg-slate-950 px-2.5 py-1.5 text-white"
+                        />
+                      </div>
+
+                      <div>
+                        <label className="block text-[11px] text-slate-400 mb-1">
+                          Valor Faturado (R$)
+                        </label>
+                        <input
+                          type="number"
+                          step="0.01"
+                          value={q.billedPrice ?? ''}
+                          onChange={(e) =>
+                            handleUpdateMonitoring(q.id, {
+                              billedPrice: e.target.value === '' ? null : Number(e.target.value),
+                            })
+                          }
+                          placeholder={q.effectivePrice ? String(q.effectivePrice) : '0.00'}
+                          className="w-full rounded-lg border border-slate-700 bg-slate-950 px-2.5 py-1.5 text-white"
+                        />
+                      </div>
+
+                      <div>
+                        <label className="block text-[11px] text-slate-400 mb-1">Status</label>
+                        <select
+                          value={q.monitoringStatus}
+                          onChange={(e) =>
+                            handleUpdateMonitoring(q.id, {
+                              monitoringStatus: e.target.value as MonitoringStatus,
+                            })
+                          }
+                          className="w-full rounded-lg border border-slate-700 bg-slate-950 px-2.5 py-1.5 text-white"
+                        >
+                          <option value="VALIDA">VALIDA</option>
+                          <option value="Em ROTA">Em ROTA</option>
+                          <option value="COBRAR">COBRAR</option>
+                          <option value="FINALIZADO">FINALIZADO</option>
+                          <option value="INVALIDO">INVALIDO</option>
+                          <option value="sem saida">sem saida</option>
+                        </select>
+                      </div>
+
+                      <div>
+                        <label className="block text-[11px] text-slate-400 mb-1">Entregue</label>
+                        <select
+                          value={q.deliveredFlag}
+                          onChange={(e) =>
+                            handleUpdateMonitoring(q.id, {
+                              deliveredFlag: e.target.value as 'SIM' | 'NÃO' | 'PENDENTE',
+                            })
+                          }
+                          className="w-full rounded-lg border border-slate-700 bg-slate-950 px-2.5 py-1.5 text-white"
+                        >
+                          <option value="PENDENTE">PENDENTE</option>
+                          <option value="SIM">SIM</option>
+                          <option value="NÃO">NÃO</option>
+                        </select>
+                      </div>
+                    </div>
+
+                    <div className="mt-3 grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
+                      <div>
+                        <label className="block text-[11px] text-slate-400 mb-1">
+                          Código de Ocorrência
+                        </label>
+                        <select
+                          value={q.occurrenceCode ?? ''}
+                          onChange={(e) =>
+                            handleUpdateMonitoring(q.id, {
+                              occurrenceCode:
+                                e.target.value === '' ? null : Number(e.target.value),
+                            })
+                          }
+                          className="w-full rounded-lg border border-slate-700 bg-slate-950 px-2.5 py-1.5 text-white"
+                        >
+                          <option value="">Sem ocorrência</option>
+                          {OCCURRENCES.map((occ) => (
+                            <option key={occ.code} value={occ.code}>
+                              {occ.code} — {occ.nature}
+                            </option>
+                          ))}
+                        </select>
+                      </div>
+
+                      <div className="md:col-span-2">
+                        <label className="block text-[11px] text-slate-400 mb-1">
+                          Detalhe / Tratativa Operacional
+                        </label>
+                        <input
+                          type="text"
+                          value={q.occurrenceDetail}
+                          onChange={(e) =>
+                            handleUpdateMonitoring(q.id, { occurrenceDetail: e.target.value })
+                          }
+                          placeholder="Registre cobrança de frete, agendamento, fila ou observação..."
+                          className="w-full rounded-lg border border-slate-700 bg-slate-950 px-2.5 py-1.5 text-white"
+                        />
+                      </div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {/* =====================================================================
+              ABA 4: TRANSPORTADORAS & PORTAIS DE RASTREIO
+             ===================================================================== */}
+          {activeNav === 'carriers' && (
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              {carriers.map((c) => {
+                const showPass = Boolean(revealedPasswords[c.code]);
+                return (
+                  <div
+                    key={c.code}
+                    className="rounded-2xl border border-slate-800 bg-slate-900/70 p-4 space-y-3"
+                  >
+                    <div className="flex items-start justify-between gap-2">
+                      <div>
+                        <h3 className="text-sm font-bold text-white">{c.name}</h3>
+                        <p className="text-[11px] text-slate-400 break-all">{c.defaultEmails}</p>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setCarriers((prev) =>
+                            prev.map((item) =>
+                              item.code === c.code ? { ...item, active: !item.active } : item
+                            )
+                          )
+                        }
+                        className={`rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${
+                          c.active
+                            ? 'bg-emerald-500/20 text-emerald-300'
+                            : 'bg-slate-800 text-slate-400'
+                        }`}
+                      >
+                        {c.active ? 'Ativa' : 'Inativa'}
+                      </button>
+                    </div>
+
+                    <div className="space-y-1.5 text-xs">
+                      {c.sectorContacts.map((sc, i) => (
+                        <div
+                          key={`${c.code}-sc-${i}`}
+                          className="flex items-center justify-between gap-2 rounded-lg bg-slate-950/70 px-2.5 py-1.5 border border-slate-800/80"
+                        >
+                          <span className="font-semibold text-indigo-300">{sc.sector}</span>
+                          <span className="text-slate-300 truncate">{sc.person}</span>
+                          <span className="text-slate-400 shrink-0">{sc.contact}</span>
+                        </div>
+                      ))}
+                    </div>
+
+                    <div className="rounded-xl border border-slate-800 bg-slate-950/60 p-3 text-xs space-y-1.5">
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="text-slate-400">
+                          Login: <strong className="text-slate-200">{c.portalLogin}</strong> |
+                          Senha:{' '}
+                          <strong className="text-slate-200">
+                            {showPass ? 'Operacional#2026' : c.portalPassword}
+                          </strong>
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setRevealedPasswords((prev) => ({
+                              ...prev,
+                              [c.code]: !prev[c.code],
+                            }))
+                          }
+                          className="text-slate-400 hover:text-white"
+                          title="Alternar visualização"
+                        >
+                          {showPass ? (
+                            <EyeOff className="h-3.5 w-3.5" />
+                          ) : (
+                            <Eye className="h-3.5 w-3.5" />
+                          )}
+                        </button>
+                      </div>
+                      <p className="text-[11px] text-amber-200/85">{c.loginHint}</p>
+                      <a
+                        href={c.trackingUrl}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="inline-flex items-center gap-1 pt-1 text-indigo-400 hover:text-indigo-300 font-medium"
+                      >
+                        <span>Abrir portal de rastreio</span>
+                        <ExternalLink className="h-3 w-3" />
+                      </a>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          )}
+
+          {/* =====================================================================
+              ABA 5: SOLICITANTES / VENDEDORES
+             ===================================================================== */}
+          {activeNav === 'requesters' && (
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+              <form
+                onSubmit={handleAddRequester}
+                className="lg:col-span-4 rounded-2xl border border-slate-800 bg-slate-900/70 p-4 space-y-3 h-fit"
+              >
+                <h2 className="text-sm font-bold text-white">Novo Solicitante</h2>
+                <div>
+                  <label className="block text-xs text-slate-400 mb-1">Nome</label>
+                  <input
+                    type="text"
+                    value={newRequesterName}
+                    onChange={(e) => setNewRequesterName(e.target.value)}
+                    placeholder="Ex: LUCAS"
+                    className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-1.5 text-xs text-white"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs text-slate-400 mb-1">E-mail</label>
+                  <input
+                    type="email"
+                    value={newRequesterEmail}
+                    onChange={(e) => setNewRequesterEmail(e.target.value)}
+                    placeholder="nome@empresa.com.br"
+                    className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-1.5 text-xs text-white"
+                  />
+                </div>
+                <div className="grid grid-cols-2 gap-2">
+                  <div>
+                    <label className="block text-xs text-slate-400 mb-1">Setor</label>
+                    <select
+                      value={newRequesterSector}
+                      onChange={(e) => setNewRequesterSector(e.target.value)}
+                      className="w-full rounded-lg border border-slate-700 bg-slate-950 px-2.5 py-1.5 text-xs text-white"
+                    >
+                      <option value="COMERCIAL">COMERCIAL</option>
+                      <option value="ATEC">ATEC</option>
+                      <option value="ADM">ADM</option>
+                      <option value="ALMOXARIFADO">ALMOXARIFADO</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label className="block text-xs text-slate-400 mb-1">Cargo</label>
+                    <input
+                      type="text"
+                      value={newRequesterRole}
+                      onChange={(e) => setNewRequesterRole(e.target.value)}
+                      className="w-full rounded-lg border border-slate-700 bg-slate-950 px-2.5 py-1.5 text-xs text-white"
+                    />
+                  </div>
+                </div>
+                <button
+                  type="submit"
+                  className="w-full rounded-lg bg-indigo-600 py-2 text-xs font-semibold text-white hover:bg-indigo-500"
+                >
+                  Adicionar Solicitante
+                </button>
+              </form>
+
+              <div className="lg:col-span-8 rounded-2xl border border-slate-800 bg-slate-900/70 overflow-hidden">
+                <table className="w-full text-left text-xs">
+                  <thead>
+                    <tr className="border-b border-slate-800 bg-slate-950/60 text-[11px] uppercase text-slate-400">
+                      <th className="py-3 px-3">Cód</th>
+                      <th className="py-3 px-3">Nome</th>
+                      <th className="py-3 px-3">Setor / Cargo</th>
+                      <th className="py-3 px-3">E-mail</th>
+                      <th className="py-3 px-3">Status</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-slate-800/70">
+                    {requesters.map((r) => (
+                      <tr key={r.id} className="hover:bg-slate-800/30">
+                        <td className="py-2.5 px-3 font-mono text-slate-400">{r.code}</td>
+                        <td className="py-2.5 px-3 font-bold text-white">{r.name}</td>
+                        <td className="py-2.5 px-3 text-slate-300">
+                          {r.sectorCategory} • {r.roleTitle}
+                        </td>
+                        <td className="py-2.5 px-3 text-indigo-300">{r.email}</td>
+                        <td className="py-2.5 px-3">
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setRequesters((prev) =>
+                                prev.map((item) =>
+                                  item.id === r.id ? { ...item, active: !item.active } : item
+                                )
+                              )
+                            }
+                            className={`rounded-full px-2 py-0.5 text-[11px] font-semibold ${
+                              r.active
+                                ? 'bg-emerald-500/20 text-emerald-300'
+                                : 'bg-slate-800 text-slate-400'
+                            }`}
+                          >
+                            {r.active ? 'Ativo' : 'Inativo'}
+                          </button>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          )}
+
+          {/* =====================================================================
+              ABA 6: CLIENTES & ALERTA CNPJ ROSA
+             ===================================================================== */}
+          {activeNav === 'clients' && (
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+              <form
+                onSubmit={handleAddClient}
+                className="lg:col-span-4 rounded-2xl border border-slate-800 bg-slate-900/70 p-4 space-y-3 h-fit"
+              >
+                <h2 className="text-sm font-bold text-white">Cadastrar Cliente / Destino</h2>
+                <div>
+                  <label className="block text-xs text-slate-400 mb-1">CNPJ</label>
+                  <input
+                    type="text"
+                    value={newClientCnpj}
+                    onChange={(e) => setNewClientCnpj(e.target.value)}
+                    placeholder="00.000.000/0001-00"
+                    className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-1.5 text-xs text-white"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs text-slate-400 mb-1">Razão Social / Nome</label>
+                  <input
+                    type="text"
+                    value={newClientName}
+                    onChange={(e) => setNewClientName(e.target.value)}
+                    placeholder="HOSPITAL / CLÍNICA / COMPRADOR"
+                    className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-1.5 text-xs text-white"
+                  />
+                </div>
+                <div className="grid grid-cols-3 gap-2">
+                  <div className="col-span-2">
+                    <label className="block text-xs text-slate-400 mb-1">Cidade</label>
+                    <input
+                      type="text"
+                      value={newClientCity}
+                      onChange={(e) => setNewClientCity(e.target.value)}
+                      className="w-full rounded-lg border border-slate-700 bg-slate-950 px-2.5 py-1.5 text-xs text-white"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs text-slate-400 mb-1">UF</label>
+                    <input
+                      type="text"
+                      maxLength={2}
+                      value={newClientUf}
+                      onChange={(e) => setNewClientUf(e.target.value)}
+                      className="w-full rounded-lg border border-slate-700 bg-slate-950 px-2.5 py-1.5 text-xs text-white uppercase"
+                    />
+                  </div>
+                </div>
+                <div>
+                  <label className="block text-xs text-slate-400 mb-1">
+                    Regras de Recebimento
+                  </label>
+                  <textarea
+                    rows={2}
+                    value={newClientNotes}
+                    onChange={(e) => setNewClientNotes(e.target.value)}
+                    className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-1.5 text-xs text-white"
+                  />
+                </div>
+                <label className="flex items-center gap-2 rounded-xl border border-rose-500/30 bg-rose-950/20 p-2.5 text-xs text-rose-200 cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={newClientRosa}
+                    onChange={(e) => setNewClientRosa(e.target.checked)}
+                    className="rounded border-rose-500 bg-slate-900"
+                  />
+                  <span className="font-semibold">Marcar como CNPJ ROSA (restrição/fila)</span>
+                </label>
+                {newClientRosa && (
+                  <div className="space-y-2">
+                    <input
+                      type="text"
+                      value={newClientRosaProblem}
+                      onChange={(e) => setNewClientRosaProblem(e.target.value)}
+                      placeholder="Problema recorrente"
+                      className="w-full rounded-lg border border-rose-500/40 bg-slate-950 px-3 py-1.5 text-xs text-white"
+                    />
+                    <textarea
+                      rows={2}
+                      value={newClientRosaSolution}
+                      onChange={(e) => setNewClientRosaSolution(e.target.value)}
+                      placeholder="Ação preventiva na cotação/expedição"
+                      className="w-full rounded-lg border border-rose-500/40 bg-slate-950 px-3 py-1.5 text-xs text-white"
+                    />
+                  </div>
+                )}
+                <button
+                  type="submit"
+                  className="w-full rounded-lg bg-indigo-600 py-2 text-xs font-semibold text-white hover:bg-indigo-500"
+                >
+                  Salvar Cliente
+                </button>
+              </form>
+
+              <div className="lg:col-span-8 space-y-3">
+                {clients.map((c) => (
+                  <div
+                    key={c.id}
+                    className={`rounded-2xl border p-4 ${
+                      c.isRosa
+                        ? 'border-rose-500/40 bg-rose-950/15'
+                        : 'border-slate-800 bg-slate-900/70'
+                    }`}
+                  >
+                    <div className="flex flex-wrap items-start justify-between gap-2">
+                      <div>
+                        <div className="flex items-center gap-2">
+                          <span className="font-mono text-xs text-slate-400">{c.cnpj}</span>
+                          {c.isRosa && (
+                            <span className="rounded-full bg-rose-500/25 border border-rose-400/50 px-2 py-0.5 text-[10px] font-bold text-rose-200">
+                              CNPJ ROSA
+                            </span>
+                          )}
+                        </div>
+                        <h3 className="mt-1 text-sm font-bold text-white">{c.name}</h3>
+                        <p className="text-xs text-slate-400 flex items-center gap-1 mt-0.5">
+                          <MapPin className="h-3 w-3" />
+                          {c.city}/{c.uf}
+                        </p>
+                      </div>
+
+                      <button
+                        type="button"
+                        onClick={() => handleToggleRosaClient(c.id)}
+                        className={`rounded-lg border px-2.5 py-1 text-xs font-semibold transition ${
+                          c.isRosa
+                            ? 'border-rose-500/40 bg-rose-950/50 text-rose-200 hover:bg-rose-900/50'
+                            : 'border-slate-700 bg-slate-800 text-slate-300 hover:text-white'
+                        }`}
+                      >
+                        {c.isRosa ? 'Remover ROSA' : 'Marcar ROSA'}
+                      </button>
+                    </div>
+
+                    <p className="mt-2.5 text-xs text-slate-300">{c.receivingNotes}</p>
+
+                    {c.isRosa && (
+                      <div className="mt-3 rounded-xl border border-rose-500/30 bg-slate-950/60 p-3 text-xs space-y-1">
+                        <p className="font-bold text-rose-300">Problema: {c.rosaProblem}</p>
+                        <p className="text-rose-100/90">Tratativa: {c.rosaSolution}</p>
+                      </div>
+                    )}
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {/* =====================================================================
+              ABA 7: CAIXAS / EMBALAGENS & FERIADOS 2026
+             ===================================================================== */}
+          {activeNav === 'boxes-holidays' && (
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+              <div className="lg:col-span-7 space-y-4">
+                <form
+                  onSubmit={handleAddBox}
+                  className="rounded-2xl border border-slate-800 bg-slate-900/70 p-4 space-y-3"
+                >
+                  <h2 className="text-sm font-bold text-white">
+                    Catálogo de Caixas & Embalagens
+                  </h2>
+                  <div className="grid grid-cols-2 sm:grid-cols-6 gap-2 text-xs">
+                    <input
+                      type="text"
+                      value={newBoxCode}
+                      onChange={(e) => setNewBoxCode(e.target.value)}
+                      placeholder="Código"
+                      className="rounded-lg border border-slate-700 bg-slate-950 px-2.5 py-1.5 text-white"
+                    />
+                    <input
+                      type="text"
+                      value={newBoxName}
+                      onChange={(e) => setNewBoxName(e.target.value)}
+                      placeholder="Descrição"
+                      className="col-span-2 rounded-lg border border-slate-700 bg-slate-950 px-2.5 py-1.5 text-white"
+                    />
+                    <input
+                      type="number"
+                      value={newBoxL}
+                      onChange={(e) => setNewBoxL(Number(e.target.value))}
+                      placeholder="C (cm)"
+                      className="rounded-lg border border-slate-700 bg-slate-950 px-2.5 py-1.5 text-white"
+                    />
+                    <input
+                      type="number"
+                      value={newBoxW}
+                      onChange={(e) => setNewBoxW(Number(e.target.value))}
+                      placeholder="L (cm)"
+                      className="rounded-lg border border-slate-700 bg-slate-950 px-2.5 py-1.5 text-white"
+                    />
+                    <input
+                      type="number"
+                      value={newBoxH}
+                      onChange={(e) => setNewBoxH(Number(e.target.value))}
+                      placeholder="A (cm)"
+                      className="rounded-lg border border-slate-700 bg-slate-950 px-2.5 py-1.5 text-white"
+                    />
+                  </div>
+                  <div className="flex items-center justify-between gap-2 text-xs">
+                    <div className="flex items-center gap-2">
+                      <span className="text-slate-400">Tara (kg):</span>
+                      <input
+                        type="number"
+                        step="0.05"
+                        value={newBoxWeight}
+                        onChange={(e) => setNewBoxWeight(Number(e.target.value))}
+                        className="w-24 rounded-lg border border-slate-700 bg-slate-950 px-2.5 py-1 text-white"
+                      />
+                    </div>
+                    <button
+                      type="submit"
+                      className="rounded-lg bg-indigo-600 px-3.5 py-1.5 font-semibold text-white hover:bg-indigo-500"
+                    >
+                      Adicionar Embalagem
+                    </button>
+                  </div>
+                </form>
+
+                <div className="rounded-2xl border border-slate-800 bg-slate-900/70 overflow-hidden">
+                  <table className="w-full text-left text-xs">
+                    <thead>
+                      <tr className="border-b border-slate-800 bg-slate-950/60 text-[11px] uppercase text-slate-400">
+                        <th className="py-2.5 px-3">Código</th>
+                        <th className="py-2.5 px-3">Embalagem</th>
+                        <th className="py-2.5 px-3">Dimensões (cm)</th>
+                        <th className="py-2.5 px-3">Cubagem</th>
+                        <th className="py-2.5 px-3">Tara</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-slate-100">
-                      {quotes.map((q) => {
-                        const expectedDate = calculateExpectedDeliveryDate(
-                          q.expeditionDate,
-                          q.deliveryDays,
-                          holidays
-                        );
-                        const quotedVal = getEffectiveQuotedPrice(q);
-                        const audit = getBillingAudit(q);
-
-                        const statusBadgeStyle: Record<MonitoringStatus, string> = {
-                          VALIDA: 'bg-sky-100 text-sky-800',
-                          INVALIDO: 'bg-slate-200 text-slate-700',
-                          'Em ROTA': 'bg-amber-100 text-amber-800',
-                          COBRAR: 'bg-orange-100 text-orange-800',
-                          FINALIZADO: 'bg-emerald-100 text-emerald-800',
-                          'sem saida': 'bg-rose-100 text-rose-800',
-                        };
-
-                        const auditBadgeStyle: Record<BillingAudit, string> = {
-                          OK: 'bg-emerald-600 text-white',
-                          NG: 'bg-rose-600 text-white',
-                          OFF: 'bg-slate-200 text-slate-700',
-                        };
-
+                    <tbody className="divide-y divide-slate-800/70">
+                      {boxes.map((b) => {
+                        const cub = (b.lengthCm * b.widthCm * b.heightCm) / 1_000_000;
                         return (
-                          <tr key={q.id} className="hover:bg-slate-50/90">
-                            <td className="px-3 py-3 align-top">
-                              <div className="font-bold text-slate-900">{q.code}</div>
-                              <div
-                                className="max-w-[180px] truncate text-[11px] text-slate-600"
-                                title={q.customerName}
-                              >
-                                {q.customerName}
-                              </div>
+                          <tr key={b.id}>
+                            <td className="py-2.5 px-3 font-mono text-indigo-300">{b.code}</td>
+                            <td className="py-2.5 px-3 font-semibold text-white">{b.name}</td>
+                            <td className="py-2.5 px-3 text-slate-300">
+                              {b.lengthCm} × {b.widthCm} × {b.heightCm}
                             </td>
-
-                            <td className="whitespace-nowrap px-3 py-3 align-top">
-                              <div className="font-semibold text-slate-800">
-                                {q.winnerCarrierName}
-                              </div>
-                              <select
-                                value={q.modal}
-                                onChange={(e) =>
-                                  updateQuoteField(q.id, 'modal', e.target.value as ModalType)
-                                }
-                                className="mt-1 rounded border border-slate-200 bg-white px-1.5 py-0.5 text-[11px] font-medium text-slate-700"
-                              >
-                                <option value="RODOVIÁRIO">RODOVIÁRIO</option>
-                                <option value="AÉREO">AÉREO</option>
-                              </select>
-                            </td>
-
-                            <td className="whitespace-nowrap px-3 py-3 align-top">
-                              <input
-                                type="date"
-                                value={q.expeditionDate || ''}
-                                onChange={(e) =>
-                                  updateQuoteField(
-                                    q.id,
-                                    'expeditionDate',
-                                    e.target.value ? e.target.value : null
-                                  )
-                                }
-                                className="rounded border border-slate-200 bg-white px-1.5 py-1 text-[11px] text-slate-800"
-                              />
-                              <div className="mt-1 flex items-center gap-1 text-[11px] text-slate-500">
-                                <Clock className="h-3 w-3" />
-                                <input
-                                  type="number"
-                                  min={0}
-                                  max={60}
-                                  value={q.deliveryDays}
-                                  onChange={(e) =>
-                                    updateQuoteField(
-                                      q.id,
-                                      'deliveryDays',
-                                      Number(e.target.value) || 0
-                                    )
-                                  }
-                                  className="w-12 rounded border border-slate-200 px-1 py-0.5 text-[11px] font-semibold text-slate-800"
-                                />
-                                <span>d úteis</span>
-                              </div>
-                            </td>
-
-                            <td className="whitespace-nowrap px-3 py-3 align-top">
-                              <input
-                                type="text"
-                                value={q.exitInvoiceNumber}
-                                onChange={(e) =>
-                                  updateQuoteField(q.id, 'exitInvoiceNumber', e.target.value)
-                                }
-                                placeholder="NF saída"
-                                className="w-24 rounded border border-slate-200 px-2 py-1 text-[11px] font-semibold text-slate-800"
-                              />
-                              <input
-                                type="text"
-                                value={q.cteNumber}
-                                onChange={(e) => updateQuoteField(q.id, 'cteNumber', e.target.value)}
-                                placeholder="CT-e"
-                                className="mt-1 block w-24 rounded border border-slate-200 px-2 py-1 text-[11px] text-slate-600"
-                              />
-                            </td>
-
-                            <td className="whitespace-nowrap px-3 py-3 align-top">
-                              <div className="inline-flex items-center gap-1 rounded-md bg-slate-100 px-2 py-1 text-xs font-bold text-slate-800">
-                                <Calendar className="h-3.5 w-3.5 text-sky-600" />
-                                {expectedDate ? formatDateBr(expectedDate) : 'sem saida'}
-                              </div>
-                            </td>
-
-                            <td className="whitespace-nowrap px-3 py-3 align-top">
-                              <div className="text-[11px] text-slate-500">
-                                Cot:{' '}
-                                <strong className="text-slate-800">
-                                  {formatCurrencyBrl(quotedVal)}
-                                </strong>
-                              </div>
-                              <div className="mt-1 flex items-center gap-1">
-                                <input
-                                  type="number"
-                                  step="0.01"
-                                  value={q.billedPrice ?? ''}
-                                  onChange={(e) =>
-                                    updateQuoteField(
-                                      q.id,
-                                      'billedPrice',
-                                      e.target.value === '' ? null : Number(e.target.value)
-                                    )
-                                  }
-                                  placeholder="Cobrado"
-                                  className="w-20 rounded border border-slate-200 px-1.5 py-0.5 text-[11px] font-semibold text-slate-800"
-                                />
-                                <span
-                                  className={`rounded px-1.5 py-0.5 text-[10px] font-extrabold ${auditBadgeStyle[audit]}`}
-                                >
-                                  {audit}
-                                </span>
-                              </div>
-                            </td>
-
-                            <td className="whitespace-nowrap px-3 py-3 align-top">
-                              <select
-                                value={q.monitoringStatus}
-                                onChange={(e) =>
-                                  updateQuoteField(
-                                    q.id,
-                                    'monitoringStatus',
-                                    e.target.value as MonitoringStatus
-                                  )
-                                }
-                                className={`rounded-full px-2.5 py-1 text-[11px] font-bold outline-none ${
-                                  statusBadgeStyle[q.monitoringStatus]
-                                }`}
-                              >
-                                <option value="VALIDA">VALIDA</option>
-                                <option value="Em ROTA">Em ROTA</option>
-                                <option value="COBRAR">COBRAR</option>
-                                <option value="FINALIZADO">FINALIZADO</option>
-                                <option value="sem saida">sem saida</option>
-                                <option value="INVALIDO">INVALIDO</option>
-                              </select>
-                            </td>
-
-                            <td className="px-3 py-3 align-top">
-                              <select
-                                value={q.occurrenceCode ?? ''}
-                                onChange={(e) =>
-                                  updateQuoteField(
-                                    q.id,
-                                    'occurrenceCode',
-                                    e.target.value === '' ? null : Number(e.target.value)
-                                  )
-                                }
-                                className="max-w-[175px] rounded border border-slate-200 bg-white px-1.5 py-1 text-[11px] text-slate-700"
-                              >
-                                <option value="">Sem ocorrência</option>
-                                {OCCURRENCES.map((occ) => (
-                                  <option key={occ.code} value={occ.code}>
-                                    #{occ.code} — {occ.nature}
-                                  </option>
-                                ))}
-                              </select>
-                            </td>
-
-                            <td className="whitespace-nowrap px-3 py-3 text-right align-top">
-                              <button
-                                type="button"
-                                onClick={() => setActivePortalDrawerQuoteId(q.id)}
-                                className="inline-flex items-center gap-1 rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-700 transition hover:bg-slate-100"
-                              >
-                                <ExternalLink className="h-3.5 w-3.5 text-sky-600" />
-                                Rastrear
-                              </button>
-                            </td>
+                            <td className="py-2.5 px-3 text-slate-300">{cub.toFixed(4)} m³</td>
+                            <td className="py-2.5 px-3 text-slate-300">{b.weightKg} kg</td>
                           </tr>
                         );
                       })}
@@ -2785,972 +3386,48 @@ export function App() {
                   </table>
                 </div>
               </div>
-            </div>
-          )}
 
-          {/* ==================================================================
-              4. CADASTROS: TRANSPORTADORAS, CONTATOS & PORTAIS DE RASTREIO
-          ================================================================== */}
-          {activeNav === 'carriers' && (
-            <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
-              {/* Lista de Transportadoras */}
-              <div className="space-y-4 lg:col-span-8">
-                <div className="flex flex-col gap-3 rounded-xl border border-slate-200 bg-white p-4 shadow-xs sm:flex-row sm:items-center sm:justify-between">
-                  <div className="relative flex-1">
-                    <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
-                    <input
-                      type="text"
-                      value={carrierSearch}
-                      onChange={(e) => setCarrierSearch(e.target.value)}
-                      placeholder="Buscar transportadora, código, responsável ou e-mail..."
-                      className="w-full rounded-lg border border-slate-300 bg-slate-50 py-2 pl-9 pr-3 text-xs outline-none focus:border-sky-500 focus:bg-white sm:text-sm"
-                    />
-                  </div>
-                  <div className="flex items-center gap-1.5 text-xs">
-                    {(['ALL', 'ACTIVE', 'INACTIVE'] as const).map((st) => (
-                      <button
-                        key={st}
-                        type="button"
-                        onClick={() => setCarrierStatusFilter(st)}
-                        className={`rounded-lg px-2.5 py-1.5 font-semibold transition ${
-                          carrierStatusFilter === st
-                            ? 'bg-slate-900 text-white'
-                            : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
-                        }`}
-                      >
-                        {st === 'ALL'
-                          ? `Todas (${carriers.length})`
-                          : st === 'ACTIVE'
-                          ? `Ativas (${carriers.filter((c) => c.active).length})`
-                          : `Inativas (${carriers.filter((c) => !c.active).length})`}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-
-                <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-                  {carriers
-                    .filter((c) => {
-                      if (carrierStatusFilter === 'ACTIVE' && !c.active) return false;
-                      if (carrierStatusFilter === 'INACTIVE' && c.active) return false;
-                      if (!carrierSearch.trim()) return true;
-                      const hay = `${c.code} ${c.name} ${c.defaultEmails} ${c.sectorContacts
-                        .map((s) => `${s.sector} ${s.person} ${s.contact}`)
-                        .join(' ')}`.toLowerCase();
-                      return hay.includes(carrierSearch.trim().toLowerCase());
-                    })
-                    .map((c) => {
-                      const showPass = Boolean(visiblePasswords[c.code]);
-                      return (
-                        <div
-                          key={c.code}
-                          className={`flex flex-col justify-between rounded-xl border p-5 shadow-xs transition ${
-                            c.active
-                              ? 'border-slate-200 bg-white'
-                              : 'border-slate-300 bg-slate-100/80 opacity-80'
-                          }`}
-                        >
-                          <div className="space-y-3">
-                            <div className="flex items-start justify-between gap-2 border-b border-slate-100 pb-3">
-                              <div>
-                                <div className="flex items-center gap-2">
-                                  <span className="text-[11px] font-bold uppercase text-indigo-600">
-                                    Cód. {c.code}
-                                  </span>
-                                  <span
-                                    className={`rounded-full px-2 py-0.5 text-[10px] font-extrabold ${
-                                      c.active
-                                        ? 'bg-emerald-100 text-emerald-800'
-                                        : 'bg-rose-100 text-rose-800'
-                                    }`}
-                                  >
-                                    {c.active ? 'ATIVA' : 'DESATIVADA'}
-                                  </span>
-                                </div>
-                                <h3 className="mt-0.5 text-base font-bold text-slate-900">
-                                  {c.name}
-                                </h3>
-                              </div>
-
-                              <div className="flex items-center gap-1.5">
-                                <button
-                                  type="button"
-                                  onClick={() => {
-                                    const nextActive = !c.active;
-                                    setCarriers((prev) =>
-                                      prev.map((item) =>
-                                        item.code === c.code ? { ...item, active: nextActive } : item
-                                      )
-                                    );
-                                    if (!nextActive) {
-                                      setSelectedCarrierCodes((prev) =>
-                                        prev.filter((code) => code !== c.code)
-                                      );
-                                    }
-                                  }}
-                                  className={`rounded-lg px-2.5 py-1.5 text-xs font-bold transition ${
-                                    c.active
-                                      ? 'border border-rose-200 bg-rose-50 text-rose-700 hover:bg-rose-100'
-                                      : 'bg-emerald-600 text-white hover:bg-emerald-500'
-                                  }`}
-                                >
-                                  {c.active ? 'Desativar' : 'Reativar'}
-                                </button>
-
-                                {c.trackingUrl && (
-                                  <a
-                                    href={c.trackingUrl}
-                                    target="_blank"
-                                    rel="noreferrer"
-                                    className="inline-flex items-center gap-1 rounded-lg bg-sky-50 px-2.5 py-1.5 text-xs font-semibold text-sky-700 hover:bg-sky-100"
-                                    title="Abrir site de rastreio"
-                                  >
-                                    Site <ArrowUpRight className="h-3.5 w-3.5" />
-                                  </a>
-                                )}
-                              </div>
-                            </div>
-
-                            <div>
-                              <div className="text-[11px] font-bold uppercase text-slate-500">
-                                E-mails de Cotação
-                              </div>
-                              <div className="mt-1 break-all rounded-lg bg-slate-50 px-2.5 py-1.5 font-mono text-[11px] text-slate-700">
-                                {c.defaultEmails || 'Nenhum e-mail cadastrado'}
-                              </div>
-                            </div>
-
-                            <div>
-                              <div className="text-[11px] font-bold uppercase text-slate-500">
-                                Contatos por Setor
-                              </div>
-                              <div className="mt-1.5 space-y-1.5 text-xs">
-                                {c.sectorContacts.map((sc, idx) => (
-                                  <div
-                                    key={`${c.code}-${idx}`}
-                                    className="rounded-lg border border-slate-200/70 bg-slate-50 px-3 py-2"
-                                  >
-                                    <div className="font-bold text-slate-800">
-                                      {sc.sector} •{' '}
-                                      <span className="font-semibold text-slate-600">
-                                        {sc.person}
-                                      </span>
-                                    </div>
-                                    <div className="text-[11px] text-slate-600">
-                                      {sc.contact}
-                                      {sc.email ? ` • ${sc.email}` : ''}
-                                    </div>
-                                  </div>
-                                ))}
-                              </div>
-                            </div>
-                          </div>
-
-                          <div className="mt-4 rounded-xl border border-slate-200 bg-slate-50 p-3 text-xs">
-                            <div className="flex items-center justify-between">
-                              <span className="font-bold text-slate-700">Acesso ao Portal</span>
-                              <button
-                                type="button"
-                                onClick={() =>
-                                  setVisiblePasswords((prev) => ({
-                                    ...prev,
-                                    [c.code]: !prev[c.code],
-                                  }))
-                                }
-                                className="inline-flex items-center gap-1 text-[11px] font-semibold text-slate-600 hover:text-slate-900"
-                              >
-                                {showPass ? (
-                                  <>
-                                    <EyeOff className="h-3.5 w-3.5" /> Ocultar
-                                  </>
-                                ) : (
-                                  <>
-                                    <Eye className="h-3.5 w-3.5" /> Exibir credencial
-                                  </>
-                                )}
-                              </button>
-                            </div>
-                            <div className="mt-1 font-mono text-[11px] text-slate-700">
-                              Usuário: <strong>{c.portalLogin || '—'}</strong> • Senha:{' '}
-                              <strong>
-                                {showPass ? c.portalPassword || 'Pana@2026' : '••••••••'}
-                              </strong>
-                            </div>
-                            {c.loginHint && (
-                              <p className="mt-1 text-[11px] text-slate-500">{c.loginHint}</p>
-                            )}
-                          </div>
-                        </div>
-                      );
-                    })}
-                </div>
-              </div>
-
-              {/* Formulário: Adicionar Nova Transportadora */}
-              <div className="h-fit rounded-xl border border-slate-200 bg-white p-5 shadow-xs lg:col-span-4">
-                <h3 className="text-base font-bold text-slate-900">Nova Transportadora</h3>
-                <p className="mt-0.5 text-xs text-slate-500">
-                  Cadastre uma nova parceira para cotações, disparo de e-mail e rastreamento.
-                </p>
-
+              <div className="lg:col-span-5 space-y-4">
                 <form
-                  onSubmit={(e) => {
-                    e.preventDefault();
-                    if (!newCarrierName.trim()) return;
-                    const maxNumericCode = carriers.reduce((max, item) => {
-                      const n = Number(item.code);
-                      return Number.isFinite(n) && n > max ? n : max;
-                    }, 0);
-                    const code = newCarrierCode.trim() || String(maxNumericCode + 1);
-                    const cleanName = newCarrierName.trim().toUpperCase();
-                    const formattedName = cleanName.startsWith(`${code} -`)
-                      ? cleanName
-                      : `${code} - ${cleanName}`;
-
-                    setCarriers((prev) => [
-                      ...prev,
-                      {
-                        code,
-                        name: formattedName,
-                        active: true,
-                        defaultEmails: newCarrierEmails.trim(),
-                        sectorContacts: [
-                          {
-                            sector: 'COMERCIAL/COTAÇÃO',
-                            person: newCarrierPerson.trim().toUpperCase() || 'ATENDIMENTO',
-                            contact:
-                              newCarrierContact.trim() ||
-                              newCarrierEmails.split(';')[0]?.trim() ||
-                              '—',
-                          },
-                        ],
-                        trackingUrl: newCarrierTrackingUrl.trim() || 'https://',
-                        portalLogin: newCarrierLogin.trim() || 'PANAMEDICAL',
-                        portalPassword: newCarrierPassword.trim() || 'Pana@2026',
-                        loginHint:
-                          newCarrierHint.trim() || 'Consultar por NF de saída ou CT-e.',
-                      },
-                    ]);
-                    setSelectedCarrierCodes((prev) => [...prev, code]);
-                    setNewCarrierCode('');
-                    setNewCarrierName('');
-                    setNewCarrierEmails('');
-                    setNewCarrierPerson('');
-                    setNewCarrierContact('');
-                    setNewCarrierTrackingUrl('');
-                    setNewCarrierLogin('');
-                    setNewCarrierPassword('');
-                    setNewCarrierHint('');
-                  }}
-                  className="mt-4 space-y-3 text-xs"
+                  onSubmit={handleAddHoliday}
+                  className="rounded-2xl border border-slate-800 bg-slate-900/70 p-4 space-y-3"
                 >
-                  <div className="grid grid-cols-3 gap-2">
-                    <div>
-                      <label className="mb-1 block font-bold text-slate-700">Código</label>
-                      <input
-                        type="text"
-                        value={newCarrierCode}
-                        onChange={(e) => setNewCarrierCode(e.target.value)}
-                        placeholder={String(carriers.length + 1)}
-                        className="w-full rounded-lg border border-slate-300 px-2.5 py-2 font-mono"
-                      />
-                    </div>
-                    <div className="col-span-2">
-                      <label className="mb-1 block font-bold text-slate-700">
-                        Nome da Transportadora *
-                      </label>
-                      <input
-                        type="text"
-                        value={newCarrierName}
-                        onChange={(e) => setNewCarrierName(e.target.value)}
-                        placeholder="Ex: BRASPRESS"
-                        className="w-full rounded-lg border border-slate-300 px-3 py-2 uppercase"
-                        required
-                      />
-                    </div>
-                  </div>
-
-                  <div>
-                    <label className="mb-1 block font-bold text-slate-700">
-                      E-mails de Cotação (separados por ;)
-                    </label>
+                  <h2 className="text-sm font-bold text-white">Feriados (Cálculo de SLA)</h2>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
+                    <input
+                      type="date"
+                      value={newHolidayDate}
+                      onChange={(e) => setNewHolidayDate(e.target.value)}
+                      className="rounded-lg border border-slate-700 bg-slate-950 px-2.5 py-1.5 text-white"
+                    />
                     <input
                       type="text"
-                      value={newCarrierEmails}
-                      onChange={(e) => setNewCarrierEmails(e.target.value)}
-                      placeholder="cotacao@transportadora.com.br;comercial@..."
-                      className="w-full rounded-lg border border-slate-300 px-3 py-2 font-mono text-[11px]"
-                    />
-                  </div>
-
-                  <div className="grid grid-cols-2 gap-2">
-                    <div>
-                      <label className="mb-1 block font-bold text-slate-700">Responsável</label>
-                      <input
-                        type="text"
-                        value={newCarrierPerson}
-                        onChange={(e) => setNewCarrierPerson(e.target.value)}
-                        placeholder="Ex: CAMILA"
-                        className="w-full rounded-lg border border-slate-300 px-2.5 py-2"
-                      />
-                    </div>
-                    <div>
-                      <label className="mb-1 block font-bold text-slate-700">Telefone / WhatsApp</label>
-                      <input
-                        type="text"
-                        value={newCarrierContact}
-                        onChange={(e) => setNewCarrierContact(e.target.value)}
-                        placeholder="(11) 99999-0000"
-                        className="w-full rounded-lg border border-slate-300 px-2.5 py-2"
-                      />
-                    </div>
-                  </div>
-
-                  <div>
-                    <label className="mb-1 block font-bold text-slate-700">
-                      Link do Portal de Rastreio
-                    </label>
-                    <input
-                      type="url"
-                      value={newCarrierTrackingUrl}
-                      onChange={(e) => setNewCarrierTrackingUrl(e.target.value)}
-                      placeholder="https://portal.transportadora.com.br"
-                      className="w-full rounded-lg border border-slate-300 px-3 py-2"
-                    />
-                  </div>
-
-                  <div className="grid grid-cols-2 gap-2">
-                    <div>
-                      <label className="mb-1 block font-bold text-slate-700">Login Portal</label>
-                      <input
-                        type="text"
-                        value={newCarrierLogin}
-                        onChange={(e) => setNewCarrierLogin(e.target.value)}
-                        placeholder="PANAMEDICAL"
-                        className="w-full rounded-lg border border-slate-300 px-2.5 py-2 font-mono text-[11px]"
-                      />
-                    </div>
-                    <div>
-                      <label className="mb-1 block font-bold text-slate-700">Senha Portal</label>
-                      <input
-                        type="text"
-                        value={newCarrierPassword}
-                        onChange={(e) => setNewCarrierPassword(e.target.value)}
-                        placeholder="••••••••"
-                        className="w-full rounded-lg border border-slate-300 px-2.5 py-2 font-mono text-[11px]"
-                      />
-                    </div>
-                  </div>
-
-                  <div>
-                    <label className="mb-1 block font-bold text-slate-700">
-                      Observação de Acesso / Rastreio
-                    </label>
-                    <input
-                      type="text"
-                      value={newCarrierHint}
-                      onChange={(e) => setNewCarrierHint(e.target.value)}
-                      placeholder="Ex: Pesquisar por CNPJ e número da NF"
-                      className="w-full rounded-lg border border-slate-300 px-3 py-2"
-                    />
-                  </div>
-
-                  <button
-                    type="submit"
-                    className="inline-flex w-full items-center justify-center gap-1.5 rounded-lg bg-sky-600 px-4 py-2.5 font-bold text-white hover:bg-sky-500"
-                  >
-                    <Plus className="h-4 w-4" />
-                    Cadastrar Transportadora
-                  </button>
-                </form>
-              </div>
-            </div>
-          )}
-
-          {/* ==================================================================
-              5. CADASTROS: SOLICITANTES / VENDEDORES (dSolicitantes)
-          ================================================================== */}
-          {activeNav === 'requesters' && (
-            <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
-              <div className="space-y-4 rounded-xl border border-slate-200 bg-white p-5 shadow-xs lg:col-span-8">
-                <div className="flex flex-col gap-3 border-b border-slate-100 pb-3 sm:flex-row sm:items-center sm:justify-between">
-                  <div>
-                    <h2 className="text-base font-bold text-slate-900">
-                      Solicitantes & Vendedores (dSolicitantes)
-                    </h2>
-                    <p className="text-xs text-slate-500">
-                      Base de solicitantes de frete por setor (COMERCIAL, ATEC, ADM, ALMOXARIFADO).
-                    </p>
-                  </div>
-                  <div className="relative w-full sm:w-60">
-                    <Search className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-slate-400" />
-                    <input
-                      type="text"
-                      value={reqSearch}
-                      onChange={(e) => setReqSearch(e.target.value)}
-                      placeholder="Filtrar nome ou setor..."
-                      className="w-full rounded-lg border border-slate-300 bg-slate-50 py-1.5 pl-8 pr-2.5 text-xs outline-none focus:border-sky-500 focus:bg-white"
-                    />
-                  </div>
-                </div>
-
-                <div className="overflow-x-auto">
-                  <table className="min-w-full divide-y divide-slate-200 text-left text-xs sm:text-sm">
-                    <thead className="bg-slate-50 text-[11px] font-bold uppercase text-slate-600">
-                      <tr>
-                        <th className="px-3 py-2.5">Cód.</th>
-                        <th className="px-3 py-2.5">Nome</th>
-                        <th className="px-3 py-2.5">Setor / Categoria</th>
-                        <th className="px-3 py-2.5">Cargo</th>
-                        <th className="px-3 py-2.5">E-mail</th>
-                        <th className="px-3 py-2.5 text-center">Status</th>
-                      </tr>
-                    </thead>
-                    <tbody className="divide-y divide-slate-100">
-                      {requesters
-                        .filter(
-                          (r) =>
-                            !reqSearch.trim() ||
-                            `${r.name} ${r.sector} ${r.sectorCategory} ${r.roleTitle}`
-                              .toLowerCase()
-                              .includes(reqSearch.toLowerCase())
-                        )
-                        .map((r) => (
-                          <tr key={r.id} className="hover:bg-slate-50">
-                            <td className="px-3 py-2.5 font-mono text-xs text-slate-500">
-                              {r.code}
-                            </td>
-                            <td className="px-3 py-2.5 font-bold text-slate-900">{r.name}</td>
-                            <td className="px-3 py-2.5">
-                              <span className="rounded bg-sky-50 px-2 py-0.5 text-xs font-semibold text-sky-700">
-                                {r.sector}
-                              </span>
-                              <span className="ml-1.5 text-xs text-slate-500">
-                                {r.sectorCategory}
-                              </span>
-                            </td>
-                            <td className="px-3 py-2.5 text-xs text-slate-700">{r.roleTitle}</td>
-                            <td className="px-3 py-2.5 text-xs text-slate-600">{r.email}</td>
-                            <td className="px-3 py-2.5 text-center">
-                              <button
-                                type="button"
-                                onClick={() =>
-                                  setRequesters((prev) =>
-                                    prev.map((item) =>
-                                      item.id === r.id ? { ...item, active: !item.active } : item
-                                    )
-                                  )
-                                }
-                                className={`rounded-full px-2.5 py-0.5 text-[11px] font-bold ${
-                                  r.active
-                                    ? 'bg-emerald-100 text-emerald-800'
-                                    : 'bg-slate-200 text-slate-600'
-                                }`}
-                              >
-                                {r.active ? 'Ativo' : 'Inativo'}
-                              </button>
-                            </td>
-                          </tr>
-                        ))}
-                    </tbody>
-                  </table>
-                </div>
-              </div>
-
-              <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-xs lg:col-span-4">
-                <h3 className="text-base font-bold text-slate-900">Novo Solicitante / Vendedor</h3>
-                <p className="mt-0.5 text-xs text-slate-500">
-                  Adicione um solicitante para aparecer nas cotações e no disparo de e-mails.
-                </p>
-
-                <form
-                  onSubmit={(e) => {
-                    e.preventDefault();
-                    if (!reqName.trim()) return;
-                    const nextCode = Math.max(0, ...requesters.map((x) => x.code)) + 1;
-                    setRequesters((prev) => [
-                      ...prev,
-                      {
-                        id: `sol-${Date.now()}`,
-                        code: nextCode,
-                        name: reqName.trim().toUpperCase(),
-                        email:
-                          reqEmail.trim() ||
-                          `${reqName.trim().toLowerCase().replace(/\s+/g, '.')}@panamedical.com.br`,
-                        sector: reqSector,
-                        sectorCategory: reqCategory.trim().toUpperCase() || `${reqSector} A`,
-                        roleTitle: reqRoleTitle.trim().toUpperCase() || 'SOLICITANTE',
-                        active: true,
-                      },
-                    ]);
-                    setReqName('');
-                    setReqEmail('');
-                  }}
-                  className="mt-4 space-y-3 text-xs"
-                >
-                  <div>
-                    <label className="mb-1 block font-bold text-slate-700">Nome *</label>
-                    <input
-                      type="text"
-                      value={reqName}
-                      onChange={(e) => setReqName(e.target.value)}
-                      placeholder="Ex: FERNANDA"
-                      className="w-full rounded-lg border border-slate-300 px-3 py-2"
-                      required
-                    />
-                  </div>
-                  <div>
-                    <label className="mb-1 block font-bold text-slate-700">E-mail</label>
-                    <input
-                      type="email"
-                      value={reqEmail}
-                      onChange={(e) => setReqEmail(e.target.value)}
-                      placeholder="fernanda@panamedical.com.br"
-                      className="w-full rounded-lg border border-slate-300 px-3 py-2"
-                    />
-                  </div>
-                  <div className="grid grid-cols-2 gap-2">
-                    <div>
-                      <label className="mb-1 block font-bold text-slate-700">Setor</label>
-                      <select
-                        value={reqSector}
-                        onChange={(e) => setReqSector(e.target.value)}
-                        className="w-full rounded-lg border border-slate-300 px-2.5 py-2"
-                      >
-                        <option value="COMERCIAL">COMERCIAL</option>
-                        <option value="ATEC">ATEC</option>
-                        <option value="ADM">ADM</option>
-                        <option value="ALMOXARIFADO">ALMOXARIFADO</option>
-                        <option value="MARKETING">MARKETING</option>
-                        <option value="FINANCEIRO">FINANCEIRO</option>
-                      </select>
-                    </div>
-                    <div>
-                      <label className="mb-1 block font-bold text-slate-700">Cat. Setor</label>
-                      <input
-                        type="text"
-                        value={reqCategory}
-                        onChange={(e) => setReqCategory(e.target.value)}
-                        className="w-full rounded-lg border border-slate-300 px-2.5 py-2"
-                      />
-                    </div>
-                  </div>
-                  <div>
-                    <label className="mb-1 block font-bold text-slate-700">Cargo</label>
-                    <input
-                      type="text"
-                      value={reqRoleTitle}
-                      onChange={(e) => setReqRoleTitle(e.target.value)}
-                      className="w-full rounded-lg border border-slate-300 px-3 py-2"
+                      value={newHolidayName}
+                      onChange={(e) => setNewHolidayName(e.target.value)}
+                      placeholder="Nome do feriado"
+                      className="rounded-lg border border-slate-700 bg-slate-950 px-2.5 py-1.5 text-white"
                     />
                   </div>
                   <button
                     type="submit"
-                    className="inline-flex w-full items-center justify-center gap-1.5 rounded-lg bg-sky-600 px-4 py-2.5 font-bold text-white hover:bg-sky-500"
+                    className="w-full rounded-lg bg-indigo-600 py-1.5 text-xs font-semibold text-white hover:bg-indigo-500"
                   >
-                    <Plus className="h-4 w-4" />
-                    Cadastrar Solicitante
+                    Adicionar Feriado
                   </button>
                 </form>
-              </div>
-            </div>
-          )}
 
-          {/* ==================================================================
-              6. CADASTROS: CLIENTES (COMPRADORES) & REGRAS CNPJ ROSA
-          ================================================================== */}
-          {activeNav === 'clients' && (
-            <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
-              <div className="space-y-4 rounded-xl border border-slate-200 bg-white p-5 shadow-xs lg:col-span-7">
-                <div className="flex flex-col gap-3 border-b border-slate-100 pb-3 sm:flex-row sm:items-center sm:justify-between">
-                  <div>
-                    <h2 className="text-base font-bold text-slate-900">
-                      Diretório de Clientes / Compradores & CNPJ ROSA
-                    </h2>
-                    <p className="text-xs text-slate-500">
-                      Destinatários/compradores com regras de recebimento e sinalização crítica CNPJ ROSA.
-                    </p>
-                  </div>
-                  <div className="relative w-full sm:w-56">
-                    <Search className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-slate-400" />
-                    <input
-                      type="text"
-                      value={cliSearch}
-                      onChange={(e) => setCliSearch(e.target.value)}
-                      placeholder="Buscar CNPJ, cliente ou UF..."
-                      className="w-full rounded-lg border border-slate-300 bg-slate-50 py-1.5 pl-8 pr-2.5 text-xs outline-none focus:border-sky-500 focus:bg-white"
-                    />
-                  </div>
-                </div>
-
-                <div className="space-y-3">
-                  {clients
-                    .filter(
-                      (c) =>
-                        !cliSearch.trim() ||
-                        `${c.name} ${c.cnpj} ${c.city} ${c.uf}`
-                          .toLowerCase()
-                          .includes(cliSearch.toLowerCase())
-                    )
-                    .map((c) => (
-                      <div
-                        key={c.id}
-                        className={`rounded-xl border p-4 text-xs ${
-                          c.isRosa
-                            ? 'border-pink-300 bg-pink-50/70'
-                            : 'border-slate-200 bg-slate-50/50'
-                        }`}
-                      >
-                        <div className="flex flex-wrap items-center justify-between gap-2">
-                          <div>
-                            <span className="font-bold text-slate-900">{c.name}</span>
-                            <span className="ml-2 font-mono text-[11px] text-slate-600">
-                              {c.cnpj}
-                            </span>
-                          </div>
-                          <div className="flex items-center gap-2">
-                            <span className="inline-flex items-center gap-1 rounded bg-white px-2 py-0.5 text-[11px] font-semibold text-slate-700 border border-slate-200">
-                              <MapPin className="h-3 w-3 text-sky-600" />
-                              {c.city} - {c.uf}
-                            </span>
-                            <button
-                              type="button"
-                              onClick={() =>
-                                setClients((prev) =>
-                                  prev.map((item) =>
-                                    item.id === c.id
-                                      ? {
-                                          ...item,
-                                          isRosa: !item.isRosa,
-                                          rosaProblem:
-                                            !item.isRosa && !item.rosaProblem
-                                              ? 'FILA DE ESPERA NO RECEBIMENTO'
-                                              : item.rosaProblem,
-                                          rosaSolution:
-                                            !item.isRosa && !item.rosaSolution
-                                              ? 'Confirmar telefone do recebedor, horário de recebimento e setor responsável.'
-                                              : item.rosaSolution,
-                                        }
-                                      : item
-                                  )
-                                )
-                              }
-                              className={`rounded-full px-2.5 py-0.5 text-[10px] font-extrabold transition ${
-                                c.isRosa
-                                  ? 'bg-pink-600 text-white hover:bg-pink-700'
-                                  : 'bg-slate-200 text-slate-700 hover:bg-slate-300'
-                              }`}
-                            >
-                              {c.isRosa ? 'CNPJ ROSA ATIVO' : 'Marcar ROSA'}
-                            </button>
-                          </div>
-                        </div>
-
-                        <p className="mt-2 text-slate-700">
-                          <strong>Recebimento:</strong> {c.receivingNotes || 'Padrão comercial.'}
-                        </p>
-
-                        {c.isRosa && (
-                          <div className="mt-2 rounded-lg border border-pink-200 bg-white/90 p-2.5 text-[11px] text-pink-950">
-                            <div>
-                              <strong className="text-rose-700">Problema:</strong> {c.rosaProblem}
-                            </div>
-                            <div className="mt-0.5">
-                              <strong>Solução na cotação:</strong> {c.rosaSolution}
-                            </div>
-                          </div>
-                        )}
-                      </div>
-                    ))}
-                </div>
-              </div>
-
-              <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-xs lg:col-span-5">
-                <h3 className="text-base font-bold text-slate-900">
-                  Cadastrar Cliente / Comprador
-                </h3>
-                <p className="mt-0.5 text-xs text-slate-500">
-                  Cadastre o CNPJ e marque como ROSA caso haja fila ou restrição no recebimento.
-                </p>
-
-                <form
-                  onSubmit={(e) => {
-                    e.preventDefault();
-                    if (!cliCnpj.trim() || !cliName.trim()) return;
-                    setClients((prev) => [
-                      {
-                        id: `cli-${Date.now()}`,
-                        cnpj: cliCnpj.trim(),
-                        name: cliName.trim().toUpperCase(),
-                        uf: cliUf.trim().toUpperCase() || 'SP',
-                        city: cliCity.trim().toUpperCase() || 'SÃO PAULO',
-                        receivingNotes: cliNotes.trim(),
-                        isRosa: cliIsRosa,
-                        rosaProblem: cliIsRosa
-                          ? cliRosaProblem.trim() || 'FILA DE ESPERA NO RECEBIMENTO'
-                          : '',
-                        rosaSolution: cliIsRosa
-                          ? cliRosaSolution.trim() ||
-                            'Informar telefone do recebedor, horário e setor responsável.'
-                          : '',
-                      },
-                      ...prev,
-                    ]);
-                    setCliCnpj('');
-                    setCliName('');
-                    setCliCity('');
-                    setCliNotes('');
-                    setCliIsRosa(false);
-                    setCliRosaSolution('');
-                  }}
-                  className="mt-4 space-y-3 text-xs"
-                >
-                  <div>
-                    <label className="mb-1 block font-bold text-slate-700">CNPJ / CPF *</label>
-                    <input
-                      type="text"
-                      value={cliCnpj}
-                      onChange={(e) => setCliCnpj(e.target.value)}
-                      placeholder="00.000.000/0001-00"
-                      className="w-full rounded-lg border border-slate-300 px-3 py-2 font-mono"
-                      required
-                    />
-                  </div>
-                  <div>
-                    <label className="mb-1 block font-bold text-slate-700">
-                      Razão Social / Cliente *
-                    </label>
-                    <input
-                      type="text"
-                      value={cliName}
-                      onChange={(e) => setCliName(e.target.value)}
-                      placeholder="Ex: HOSPITAL SANTA CASA"
-                      className="w-full rounded-lg border border-slate-300 px-3 py-2"
-                      required
-                    />
-                  </div>
-                  <div className="grid grid-cols-3 gap-2">
-                    <div className="col-span-2">
-                      <label className="mb-1 block font-bold text-slate-700">Cidade</label>
-                      <input
-                        type="text"
-                        value={cliCity}
-                        onChange={(e) => setCliCity(e.target.value)}
-                        placeholder="CAMPINAS"
-                        className="w-full rounded-lg border border-slate-300 px-3 py-2"
-                      />
-                    </div>
-                    <div>
-                      <label className="mb-1 block font-bold text-slate-700">UF</label>
-                      <input
-                        type="text"
-                        maxLength={2}
-                        value={cliUf}
-                        onChange={(e) => setCliUf(e.target.value.toUpperCase())}
-                        className="w-full rounded-lg border border-slate-300 px-3 py-2 uppercase"
-                      />
-                    </div>
-                  </div>
-                  <div>
-                    <label className="mb-1 block font-bold text-slate-700">
-                      Regras de Recebimento / Horários
-                    </label>
-                    <textarea
-                      rows={2}
-                      value={cliNotes}
-                      onChange={(e) => setCliNotes(e.target.value)}
-                      placeholder="Ex: Seg a Sex 08h–17h, A/C Almoxarifado..."
-                      className="w-full rounded-lg border border-slate-300 px-3 py-2"
-                    />
-                  </div>
-
-                  <label className="flex cursor-pointer items-center gap-2 rounded-lg border border-pink-200 bg-pink-50 p-3 font-bold text-pink-900">
-                    <input
-                      type="checkbox"
-                      checked={cliIsRosa}
-                      onChange={(e) => setCliIsRosa(e.target.checked)}
-                      className="h-4 w-4 rounded border-pink-300 text-pink-600"
-                    />
-                    <span>Sinalizar como CNPJ ROSA (fila / restrição crítica)</span>
-                  </label>
-
-                  {cliIsRosa && (
-                    <div className="space-y-2 rounded-xl border border-pink-200 bg-pink-50/50 p-3">
-                      <div>
-                        <label className="mb-1 block font-bold text-rose-800">Problema</label>
-                        <input
-                          type="text"
-                          value={cliRosaProblem}
-                          onChange={(e) => setCliRosaProblem(e.target.value)}
-                          className="w-full rounded-lg border border-pink-300 bg-white px-3 py-1.5"
-                        />
-                      </div>
-                      <div>
-                        <label className="mb-1 block font-bold text-rose-800">
-                          Solução / Exigência na Cotação
-                        </label>
-                        <input
-                          type="text"
-                          value={cliRosaSolution}
-                          onChange={(e) => setCliRosaSolution(e.target.value)}
-                          placeholder="Pedir telefone do recebedor, horário e setor..."
-                          className="w-full rounded-lg border border-pink-300 bg-white px-3 py-1.5"
-                        />
-                      </div>
-                    </div>
-                  )}
-
-                  <button
-                    type="submit"
-                    className="inline-flex w-full items-center justify-center gap-1.5 rounded-lg bg-sky-600 px-4 py-2.5 font-bold text-white hover:bg-sky-500"
-                  >
-                    <Plus className="h-4 w-4" />
-                    Salvar Cliente
-                  </button>
-                </form>
-              </div>
-            </div>
-          )}
-
-          {/* ==================================================================
-              7. CADASTROS: CAIXAS & FERIADOS (CAIXAS / dCaixas & dFeriados)
-          ================================================================== */}
-          {activeNav === 'boxes-holidays' && (
-            <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
-              <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-xs">
-                <div className="border-b border-slate-100 pb-3">
-                  <h3 className="text-base font-bold text-slate-900">
-                    Catálogo de Caixas & Embalagens (CAIXAS / dCaixas)
-                  </h3>
-                  <p className="text-xs text-slate-500">
-                    Dimensões padrão (C x L x A), peso vazio e fornecedor.
-                  </p>
-                </div>
-
-                <div className="mt-4 overflow-x-auto">
-                  <table className="min-w-full divide-y divide-slate-200 text-xs">
-                    <thead className="bg-slate-50 font-bold text-slate-600">
-                      <tr>
-                        <th className="py-2 pr-2">Cód.</th>
-                        <th className="px-2 py-2">Embalagem</th>
-                        <th className="px-2 py-2">C x L x A</th>
-                        <th className="px-2 py-2">Peso</th>
-                        <th className="py-2 pl-2">Fornecedor</th>
-                      </tr>
-                    </thead>
-                    <tbody className="divide-y divide-slate-100">
-                      {boxes.map((b) => (
-                        <tr key={b.id}>
-                          <td className="py-2 pr-2 font-mono text-[11px] text-slate-500">{b.code}</td>
-                          <td className="px-2 py-2 font-semibold text-slate-800">{b.name}</td>
-                          <td className="px-2 py-2 text-slate-600">
-                            {b.lengthCm} x {b.widthCm} x {b.heightCm} cm
-                          </td>
-                          <td className="px-2 py-2 text-slate-700">{b.weightKg} kg</td>
-                          <td className="py-2 pl-2 text-slate-500">{b.supplier}</td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
-
-                <form
-                  onSubmit={(e) => {
-                    e.preventDefault();
-                    if (!boxName.trim()) return;
-                    setBoxes((prev) => [
-                      ...prev,
-                      {
-                        id: `box-${Date.now()}`,
-                        code: boxCode.trim().toUpperCase() || `CX-${prev.length + 1}`,
-                        name: boxName.trim(),
-                        lengthCm: Number(boxL) || 30,
-                        widthCm: Number(boxC) || 20,
-                        heightCm: Number(boxA) || 15,
-                        weightKg: Number(boxWeight) || 0.5,
-                        supplier: boxSupplier.trim().toUpperCase() || 'NETEMBALAGENS',
-                        valid: 'S',
-                      },
-                    ]);
-                    setBoxName('');
-                    setBoxCode('');
-                  }}
-                  className="mt-4 grid grid-cols-2 gap-2 border-t border-slate-100 pt-4 text-xs sm:grid-cols-4"
-                >
-                  <input
-                    type="text"
-                    value={boxName}
-                    onChange={(e) => setBoxName(e.target.value)}
-                    placeholder="Nome embalagem *"
-                    className="col-span-2 rounded-lg border border-slate-300 px-2.5 py-1.5"
-                    required
-                  />
-                  <input
-                    type="text"
-                    value={boxCode}
-                    onChange={(e) => setBoxCode(e.target.value)}
-                    placeholder="Cód."
-                    className="rounded-lg border border-slate-300 px-2.5 py-1.5"
-                  />
-                  <input
-                    type="number"
-                    step="0.01"
-                    value={boxWeight}
-                    onChange={(e) => setBoxWeight(e.target.value)}
-                    placeholder="Peso kg"
-                    className="rounded-lg border border-slate-300 px-2.5 py-1.5"
-                  />
-                  <input
-                    type="number"
-                    value={boxL}
-                    onChange={(e) => setBoxL(e.target.value)}
-                    placeholder="C (cm)"
-                    className="rounded-lg border border-slate-300 px-2.5 py-1.5"
-                  />
-                  <input
-                    type="number"
-                    value={boxC}
-                    onChange={(e) => setBoxC(e.target.value)}
-                    placeholder="L (cm)"
-                    className="rounded-lg border border-slate-300 px-2.5 py-1.5"
-                  />
-                  <input
-                    type="number"
-                    value={boxA}
-                    onChange={(e) => setBoxA(e.target.value)}
-                    placeholder="A (cm)"
-                    className="rounded-lg border border-slate-300 px-2.5 py-1.5"
-                  />
-                  <button
-                    type="submit"
-                    className="rounded-lg bg-sky-600 px-3 py-1.5 font-bold text-white hover:bg-sky-500"
-                  >
-                    + Caixa
-                  </button>
-                </form>
-              </div>
-
-              <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-xs">
-                <div className="border-b border-slate-100 pb-3">
-                  <h3 className="text-base font-bold text-slate-900">
-                    Calendário de Feriados (dFeriados)
-                  </h3>
-                  <p className="text-xs text-slate-500">
-                    Descontados automaticamente no cálculo de previsão de entrega em dias úteis.
-                  </p>
-                </div>
-
-                <div className="mt-4 max-h-64 divide-y divide-slate-100 overflow-y-auto text-xs">
+                <div className="rounded-2xl border border-slate-800 bg-slate-900/70 divide-y divide-slate-800/70 max-h-[420px] overflow-y-auto">
                   {holidays.map((h) => (
                     <div
                       key={`${h.date}-${h.name}`}
-                      className="flex items-center justify-between py-2"
+                      className="flex items-center justify-between gap-2 px-4 py-2.5 text-xs"
                     >
                       <div>
-                        <span className="font-mono font-bold text-slate-800">
+                        <span className="font-mono font-semibold text-indigo-300">
                           {formatDateBr(h.date)}
                         </span>
-                        <span className="ml-2 text-slate-700">{h.name}</span>
+                        <span className="ml-2 text-slate-400">({h.weekday})</span>
+                        <p className="font-medium text-white">{h.name}</p>
                       </div>
                       <button
                         type="button"
@@ -3759,7 +3436,7 @@ export function App() {
                             prev.filter((item) => !(item.date === h.date && item.name === h.name))
                           )
                         }
-                        className="rounded p-1 text-slate-400 hover:bg-rose-50 hover:text-rose-600"
+                        className="text-slate-500 hover:text-rose-400"
                         title="Remover feriado"
                       >
                         <Trash2 className="h-3.5 w-3.5" />
@@ -3767,186 +3444,80 @@ export function App() {
                     </div>
                   ))}
                 </div>
-
-                <form
-                  onSubmit={(e) => {
-                    e.preventDefault();
-                    if (!newHolidayDate || !newHolidayName.trim()) return;
-                    const year = Number(newHolidayDate.slice(0, 4)) || 2026;
-                    setHolidays((prev) => [
-                      ...prev,
-                      {
-                        date: newHolidayDate,
-                        name: newHolidayName.trim(),
-                        weekday: 'dia útil',
-                        year,
-                      },
-                    ]);
-                    setNewHolidayName('');
-                  }}
-                  className="mt-4 flex flex-col gap-2 border-t border-slate-100 pt-4 text-xs sm:flex-row"
-                >
-                  <input
-                    type="date"
-                    value={newHolidayDate}
-                    onChange={(e) => setNewHolidayDate(e.target.value)}
-                    className="rounded-lg border border-slate-300 px-3 py-2"
-                    required
-                  />
-                  <input
-                    type="text"
-                    value={newHolidayName}
-                    onChange={(e) => setNewHolidayName(e.target.value)}
-                    placeholder="Nome do feriado"
-                    className="flex-1 rounded-lg border border-slate-300 px-3 py-2"
-                    required
-                  />
-                  <button
-                    type="submit"
-                    className="rounded-lg bg-emerald-600 px-3.5 py-2 font-bold text-white hover:bg-emerald-500"
-                  >
-                    Adicionar
-                  </button>
-                </form>
               </div>
             </div>
           )}
 
-          {/* ==================================================================
-              8. INTELIGÊNCIA: RELATÓRIOS & ANÁLISES
-          ================================================================== */}
+          {/* =====================================================================
+              ABA 8: RELATÓRIOS & ANÁLISES
+             ===================================================================== */}
           {activeNav === 'reports' && (
-            <div className="space-y-6">
-              <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 bg-white p-4 shadow-xs">
+            <div className="space-y-4">
+              <div className="rounded-2xl border border-slate-800 bg-slate-900/70 p-5 flex flex-wrap items-center justify-between gap-3">
                 <div>
-                  <h2 className="text-base font-bold text-slate-900">
-                    Relatórios Gerenciais • Cotações, Transportadoras & Faixas de Preço
+                  <h2 className="text-base font-bold text-white flex items-center gap-2">
+                    <FileSpreadsheet className="h-4 w-4 text-indigo-400" />
+                    <span>Relatórios & Indicadores Operacionais</span>
                   </h2>
-                  <p className="text-xs text-slate-500">
-                    Análises consolidadas de volume por solicitante, competitividade das transportadoras e faixas de dispersão.
+                  <p className="text-xs text-slate-400">
+                    Consolidado de cotações, prazos, ocorrências e exportação em CSV.
                   </p>
                 </div>
                 <button
                   type="button"
-                  onClick={exportReportCsv}
-                  className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-600 px-3.5 py-2 text-xs font-bold text-white hover:bg-emerald-500"
+                  onClick={handleExportCsv}
+                  className="inline-flex items-center gap-2 rounded-lg bg-indigo-600 px-3.5 py-2 text-xs font-semibold text-white hover:bg-indigo-500"
                 >
                   <Download className="h-4 w-4" />
-                  Baixar CSV Consolidado
+                  <span>Baixar CSV Completo</span>
                 </button>
               </div>
 
-              <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
-                {/* Competitividade por Transportadora */}
-                <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-xs lg:col-span-7">
-                  <h3 className="text-sm font-bold uppercase tracking-wider text-slate-700">
-                    Desempenho por Transportadora
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div className="rounded-2xl border border-slate-800 bg-slate-900/70 p-4 space-y-2.5">
+                  <h3 className="text-xs font-bold uppercase tracking-wider text-slate-400">
+                    Desempenho por Transportadora na Base
                   </h3>
-                  <div className="mt-3 overflow-x-auto">
-                    <table className="min-w-full divide-y divide-slate-200 text-xs">
-                      <thead className="bg-slate-50 font-bold text-slate-600">
-                        <tr>
-                          <th className="py-2 pr-2">Transportadora</th>
-                          <th className="px-2 py-2 text-center">Cotações</th>
-                          <th className="px-2 py-2 text-center">Vitórias</th>
-                          <th className="px-2 py-2 text-right">Var. Média</th>
-                          <th className="py-2 pl-2 text-right">Total Ganho</th>
-                        </tr>
-                      </thead>
-                      <tbody className="divide-y divide-slate-100">
-                        {reportByCarrier.map((row) => (
-                          <tr key={row.code}>
-                            <td className="py-2 pr-2 font-semibold text-slate-800">{row.name}</td>
-                            <td className="px-2 py-2 text-center">{row.quotedTimes}</td>
-                            <td className="px-2 py-2 text-center font-bold text-emerald-700">
-                              {row.wonTimes}
-                            </td>
-                            <td className="px-2 py-2 text-right font-mono">
-                              {row.avgVariancePct !== null
-                                ? `+${row.avgVariancePct.toFixed(1)}%`
-                                : '—'}
-                            </td>
-                            <td className="py-2 pl-2 text-right font-bold text-slate-900">
-                              {formatCurrencyBrl(row.totalWonFreight)}
-                            </td>
-                          </tr>
-                        ))}
-                      </tbody>
-                    </table>
-                  </div>
-                </div>
-
-                {/* Faixas de Desempenho / Dispersão de Preço */}
-                <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-xs lg:col-span-5">
-                  <h3 className="text-sm font-bold uppercase tracking-wider text-slate-700">
-                    Faixas de Desempenho vs. Menor Preço
-                  </h3>
-                  <p className="mt-1 text-xs text-slate-500">
-                    Distribuição das propostas não vencedoras em relação ao menor valor da cotação.
-                  </p>
-                  <div className="mt-4 space-y-3">
-                    {varianceBands.map((band) => (
-                      <div key={band.label} className="space-y-1 text-xs">
-                        <div className="flex items-center justify-between font-semibold">
-                          <span className="text-slate-800">{band.label}</span>
-                          <span className="font-mono text-slate-600">
-                            {band.count} ({band.sharePct.toFixed(0)}%)
-                          </span>
+                  {carriers.map((c) => {
+                    const wonQuotes = enrichedQuotes.filter(
+                      (q) => q.winnerCarrierName === c.name
+                    );
+                    const totalWonValue = wonQuotes.reduce(
+                      (acc, item) => acc + (item.effectivePrice || 0),
+                      0
+                    );
+                    return (
+                      <div
+                        key={c.code}
+                        className="flex items-center justify-between rounded-xl bg-slate-950/60 border border-slate-800/80 px-3 py-2 text-xs"
+                      >
+                        <div>
+                          <p className="font-semibold text-white">{c.name}</p>
+                          <p className="text-[11px] text-slate-400">
+                            {wonQuotes.length} {wonQuotes.length === 1 ? 'frete' : 'fretes'}
+                          </p>
                         </div>
-                        <div className="h-2 w-full overflow-hidden rounded-full bg-slate-100">
-                          <div
-                            style={{ width: `${Math.min(100, band.sharePct)}%` }}
-                            className="h-full rounded-full bg-sky-600"
-                          />
-                        </div>
+                        <span className="font-semibold text-emerald-300">
+                          {formatCurrencyBrl(totalWonValue)}
+                        </span>
                       </div>
-                    ))}
-                  </div>
+                    );
+                  })}
                 </div>
-              </div>
 
-              {/* Volume de Cotações por Solicitante / Vendedor */}
-              <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-xs">
-                <h3 className="text-sm font-bold uppercase tracking-wider text-slate-700">
-                  Volume de Cotações & Valores por Solicitante / Vendedor
-                </h3>
-                <div className="mt-3 overflow-x-auto">
-                  <table className="min-w-full divide-y divide-slate-200 text-xs sm:text-sm">
-                    <thead className="bg-slate-50 text-[11px] font-bold uppercase text-slate-600">
-                      <tr>
-                        <th className="px-3 py-2.5">Solicitante</th>
-                        <th className="px-3 py-2.5">Setor</th>
-                        <th className="px-3 py-2.5 text-center">Qtd. Cotações</th>
-                        <th className="px-3 py-2.5 text-center">Finalizadas</th>
-                        <th className="px-3 py-2.5 text-right">Valor Mercadoria (NF)</th>
-                        <th className="px-3 py-2.5 text-right">Total Fretes</th>
-                      </tr>
-                    </thead>
-                    <tbody className="divide-y divide-slate-100">
-                      {reportByRequester.map((item) => (
-                        <tr key={item.requester} className="hover:bg-slate-50">
-                          <td className="px-3 py-2.5 font-bold text-slate-900">
-                            {item.requester}
-                          </td>
-                          <td className="px-3 py-2.5">
-                            <span className="rounded bg-slate-100 px-2 py-0.5 text-xs font-semibold text-slate-700">
-                              {item.sector}
-                            </span>
-                          </td>
-                          <td className="px-3 py-2.5 text-center font-bold">{item.quotesCount}</td>
-                          <td className="px-3 py-2.5 text-center text-emerald-700 font-semibold">
-                            {item.finishedCount}
-                          </td>
-                          <td className="px-3 py-2.5 text-right">
-                            {formatCurrencyBrl(item.totalInvoice)}
-                          </td>
-                          <td className="px-3 py-2.5 text-right font-bold text-slate-900">
-                            {formatCurrencyBrl(item.totalFreight)}
-                          </td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
+                <div className="rounded-2xl border border-slate-800 bg-slate-900/70 p-4 space-y-2.5">
+                  <h3 className="text-xs font-bold uppercase tracking-wider text-slate-400">
+                    Tabela de Códigos de Ocorrência
+                  </h3>
+                  {OCCURRENCES.map((occ) => (
+                    <div
+                      key={occ.code}
+                      className="rounded-xl bg-slate-950/60 border border-slate-800/80 px-3 py-2 text-xs"
+                    >
+                      <span className="font-mono font-bold text-amber-300">Cód. {occ.code}:</span>{' '}
+                      <span className="text-slate-200">{occ.nature}</span>
+                    </div>
+                  ))}
                 </div>
               </div>
             </div>
@@ -3954,544 +3525,389 @@ export function App() {
         </main>
       </div>
 
-      {/* ====================================================================
-          DRAWER LATERAL: PORTAL DE RASTREIO & CONTATO DA TRANSPORTADORA
-      ==================================================================== */}
-      {portalDrawerQuote && (
-        <div className="fixed inset-0 z-50 flex justify-end bg-slate-950/50 backdrop-blur-2xs">
-          <div className="flex h-full w-full max-w-md flex-col justify-between bg-white p-6 shadow-2xl">
-            <div className="space-y-4 overflow-y-auto">
-              <div className="flex items-center justify-between border-b border-slate-200 pb-3">
-                <div>
-                  <span className="text-xs font-bold uppercase text-sky-600">
-                    Rastreio & Atendimento
-                  </span>
-                  <h3 className="text-lg font-bold text-slate-900">
-                    Cotação {portalDrawerQuote.code}
-                  </h3>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => setActivePortalDrawerQuoteId(null)}
-                  className="rounded-lg p-1.5 text-slate-500 hover:bg-slate-100"
-                >
-                  <X className="h-5 w-5" />
-                </button>
-              </div>
-
-              <div className="space-y-1.5 rounded-xl border border-slate-200 bg-slate-50 p-4 text-xs">
-                <div>
-                  <strong>Cliente:</strong> {portalDrawerQuote.customerName}
-                </div>
-                <div>
-                  <strong>Transportadora Vencedora:</strong> {portalDrawerQuote.winnerCarrierName}
-                </div>
-                <div>
-                  <strong>NF de Saída:</strong> {portalDrawerQuote.exitInvoiceNumber || 'Não informada'} •{' '}
-                  <strong>CT-e:</strong> {portalDrawerQuote.cteNumber || 'Não informado'}
-                </div>
-                <div>
-                  <strong>Previsão de Entrega:</strong>{' '}
-                  {formatDateBr(
-                    calculateExpectedDeliveryDate(
-                      portalDrawerQuote.expeditionDate,
-                      portalDrawerQuote.deliveryDays,
-                      holidays
-                    )
-                  )}
-                </div>
-              </div>
-
-              {(() => {
-                const matched =
-                  carriers.find((c) => c.name === portalDrawerQuote.winnerCarrierName) ||
-                  carriers[0];
-                if (!matched) return null;
-                return (
-                  <div className="space-y-3 rounded-xl border border-sky-200 bg-sky-50/60 p-4 text-xs">
-                    <div className="text-sm font-bold text-slate-900">{matched.name}</div>
-                    <div className="text-slate-700">
-                      {matched.sectorContacts[0]?.sector} — {matched.sectorContacts[0]?.person}
-                    </div>
-                    <div className="text-slate-700">
-                      <strong>Contato:</strong> {matched.sectorContacts[0]?.contact}
-                    </div>
-                    <div className="rounded-lg border border-sky-100 bg-white p-2.5 text-slate-700">
-                      <strong>Instrução de Login:</strong> {matched.loginHint}
-                    </div>
-                    <a
-                      href={matched.trackingUrl}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-sky-600 px-4 py-2.5 text-xs font-bold text-white transition hover:bg-sky-500"
-                    >
-                      Abrir Site de Rastreio da Transportadora
-                      <ArrowUpRight className="h-4 w-4" />
-                    </a>
-                  </div>
-                );
-              })()}
-            </div>
-
-            <button
-              type="button"
-              onClick={() => setActivePortalDrawerQuoteId(null)}
-              className="mt-4 w-full rounded-lg border border-slate-300 bg-white py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-50"
-            >
-              Fechar
-            </button>
-          </div>
-        </div>
-      )}
-
-      {/* ====================================================================
-          MODAL: CRIAR / EDITAR COTAÇÃO COM ALERTA CNPJ ROSA AO VIVO
-      ==================================================================== */}
+      {/* =======================================================================
+          MODAL DE CRIAR / EDITAR COTAÇÃO
+         ======================================================================= */}
       {isQuoteModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 p-4 backdrop-blur-2xs">
-          <div className="max-h-[92vh] w-full max-w-4xl overflow-y-auto rounded-2xl border border-slate-200 bg-white p-6 shadow-2xl">
-            <div className="flex items-center justify-between border-b border-slate-200 pb-4">
-              <div>
-                <h2 className="text-lg font-bold text-slate-900">
-                  {editingQuoteId ? `Editar Cotação ${formCode}` : 'Nova Cotação de Frete'}
-                </h2>
-                <p className="text-xs text-slate-500">
-                  Preencha os dados da solicitação, volumes (C x L x A x Peso) e propostas.
-                </p>
-              </div>
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/80 p-4 overflow-y-auto">
+          <form
+            onSubmit={handleSaveQuote}
+            className="w-full max-w-3xl rounded-2xl border border-slate-700 bg-slate-900 p-5 space-y-4 my-auto max-h-[90vh] overflow-y-auto"
+          >
+            <div className="flex items-center justify-between border-b border-slate-800 pb-3">
+              <h2 className="text-base font-bold text-white">
+                {editingQuoteId ? `Editar Cotação ${formCode}` : 'Nova Cotação de Frete'}
+              </h2>
               <button
                 type="button"
                 onClick={() => setIsQuoteModalOpen(false)}
-                className="rounded-lg p-1.5 text-slate-500 hover:bg-slate-100"
+                className="text-slate-400 hover:text-white"
               >
-                <X className="h-5 w-5" />
+                <X className="h-4 w-4" />
               </button>
             </div>
 
-            {selectedRosaInForm && (
-              <div className="mt-4 rounded-xl border-2 border-pink-500 bg-pink-50 p-4 text-xs text-pink-950">
-                <div className="flex items-center gap-2 text-sm font-extrabold text-pink-700">
-                  <AlertTriangle className="h-5 w-5 shrink-0" />
-                  ALERTA CRÍTICO CNPJ ROSA DETECTADO ({selectedRosaInForm.cnpj})
-                </div>
-                <div className="mt-1 font-bold">
-                  Cliente: {selectedRosaInForm.name} • {selectedRosaInForm.rosaProblem}
-                </div>
-                <p className="mt-1 leading-relaxed">{selectedRosaInForm.rosaSolution}</p>
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+              <div>
+                <label className="block text-slate-400 mb-1">Código</label>
+                <input
+                  type="text"
+                  value={formCode}
+                  onChange={(e) => setFormCode(e.target.value)}
+                  className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-1.5 text-white"
+                />
               </div>
-            )}
-
-            <form onSubmit={handleSaveQuote} className="mt-5 space-y-6 text-xs sm:text-sm">
-              <div className="grid grid-cols-1 gap-4 sm:grid-cols-4">
-                <div>
-                  <label className="mb-1 block text-xs font-bold text-slate-700">Código</label>
-                  <input
-                    type="text"
-                    value={formCode}
-                    onChange={(e) => setFormCode(e.target.value)}
-                    className="w-full rounded-lg border border-slate-300 px-3 py-2 font-semibold"
-                    required
-                  />
-                </div>
-
-                <div>
-                  <label className="mb-1 block text-xs font-bold text-slate-700">
-                    Data Solicitação
-                  </label>
-                  <input
-                    type="date"
-                    value={formRequestDate}
-                    onChange={(e) => setFormRequestDate(e.target.value)}
-                    className="w-full rounded-lg border border-slate-300 px-3 py-2"
-                    required
-                  />
-                </div>
-
-                <div>
-                  <label className="mb-1 block text-xs font-bold text-slate-700">Solicitante</label>
-                  <select
-                    value={formRequester}
-                    onChange={(e) => setFormRequester(e.target.value)}
-                    className="w-full rounded-lg border border-slate-300 px-3 py-2 font-semibold"
-                  >
-                    {requesters.map((s) => (
-                      <option key={s.id} value={s.name}>
-                        {s.name} ({s.sector})
-                      </option>
-                    ))}
-                  </select>
-                </div>
-
-                <div>
-                  <label className="mb-1 block text-xs font-bold text-slate-700">Pagamento</label>
-                  <select
-                    value={formPaymentMode}
-                    onChange={(e) => setFormPaymentMode(e.target.value as PaymentMode)}
-                    className="w-full rounded-lg border border-slate-300 px-3 py-2 font-semibold"
-                  >
-                    <option value="REMETENTE (CIF)">REMETENTE (CIF)</option>
-                    <option value="DESTINATÁRIO (FOB)">DESTINATÁRIO (FOB)</option>
-                  </select>
-                </div>
+              <div>
+                <label className="block text-slate-400 mb-1">Data Solicitação</label>
+                <input
+                  type="date"
+                  value={formRequestDate}
+                  onChange={(e) => setFormRequestDate(e.target.value)}
+                  className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-1.5 text-white"
+                />
               </div>
-
-              <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-                <div>
-                  <label className="mb-1 block text-xs font-bold text-slate-700">
-                    CNPJ Remetente
-                  </label>
-                  <input
-                    type="text"
-                    value={formSenderCnpj}
-                    onChange={(e) => setFormSenderCnpj(e.target.value)}
-                    className="w-full rounded-lg border border-slate-300 px-3 py-2 font-mono text-xs"
-                    required
-                  />
-                </div>
-
-                <div>
-                  <label className="mb-1 block text-xs font-bold text-slate-700">
-                    CNPJ/CPF Destinatário
-                  </label>
-                  <input
-                    type="text"
-                    value={formRecipientCnpj}
-                    onChange={(e) => setFormRecipientCnpj(e.target.value)}
-                    className="w-full rounded-lg border border-slate-300 px-3 py-2 font-mono text-xs"
-                    required
-                  />
-                </div>
-
-                <div>
-                  <label className="mb-1 block text-xs font-bold text-slate-700">Cliente</label>
-                  <input
-                    type="text"
-                    value={formCustomerName}
-                    onChange={(e) => setFormCustomerName(e.target.value)}
-                    className="w-full rounded-lg border border-slate-300 px-3 py-2 font-semibold"
-                    required
-                  />
-                </div>
-              </div>
-
-              <div className="grid grid-cols-1 gap-4 sm:grid-cols-4">
-                <div>
-                  <label className="mb-1 block text-xs font-bold text-slate-700">
-                    Cidade Destino
-                  </label>
-                  <input
-                    type="text"
-                    value={formDestCity}
-                    onChange={(e) => setFormDestCity(e.target.value)}
-                    className="w-full rounded-lg border border-slate-300 px-3 py-2"
-                    required
-                  />
-                </div>
-
-                <div>
-                  <label className="mb-1 block text-xs font-bold text-slate-700">UF</label>
-                  <input
-                    type="text"
-                    maxLength={2}
-                    value={formDestUf}
-                    onChange={(e) => setFormDestUf(e.target.value.toUpperCase())}
-                    className="w-full rounded-lg border border-slate-300 px-3 py-2 uppercase"
-                    required
-                  />
-                </div>
-
-                <div>
-                  <label className="mb-1 block text-xs font-bold text-slate-700">
-                    Preferência
-                  </label>
-                  <select
-                    value={formPreference}
-                    onChange={(e) => setFormPreference(e.target.value as PreferenceType)}
-                    className="w-full rounded-lg border border-slate-300 px-3 py-2 font-semibold"
-                  >
-                    <option value="PREÇO">PREÇO</option>
-                    <option value="PRAZO">PRAZO</option>
-                    <option value="PREÇO/PRAZO">PREÇO/PRAZO</option>
-                    <option value="OUTROS">OUTROS</option>
-                  </select>
-                </div>
-
-                <div>
-                  <label className="mb-1 block text-xs font-bold text-slate-700">
-                    Valor NF (R$)
-                  </label>
-                  <input
-                    type="number"
-                    step="0.01"
-                    value={formInvoiceValue}
-                    onChange={(e) => setFormInvoiceValue(Number(e.target.value))}
-                    className="w-full rounded-lg border border-slate-300 px-3 py-2 font-semibold"
-                  />
-                </div>
-              </div>
-
-              <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-                <div className="sm:col-span-2">
-                  <label className="mb-1 block text-xs font-bold text-slate-700">
-                    Conteúdo / Mercadoria
-                  </label>
-                  <input
-                    type="text"
-                    value={formCargoContent}
-                    onChange={(e) => setFormCargoContent(e.target.value)}
-                    className="w-full rounded-lg border border-slate-300 px-3 py-2"
-                    required
-                  />
-                </div>
-
-                <div>
-                  <label className="mb-1 block text-xs font-bold text-slate-700">Embalagem</label>
-                  <select
-                    value={formBoxType}
-                    onChange={(e) => setFormBoxType(e.target.value)}
-                    className="w-full rounded-lg border border-slate-300 px-3 py-2 font-semibold"
-                  >
-                    {boxes.map((b) => (
-                      <option key={b.id} value={b.name}>
-                        {b.name}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-              </div>
-
-              <div className="grid grid-cols-1 gap-4 rounded-xl border border-slate-200 bg-slate-50 p-4 sm:grid-cols-4">
-                <div>
-                  <label className="mb-1 block text-xs font-bold text-slate-700">
-                    Data Expedição
-                  </label>
-                  <input
-                    type="date"
-                    value={formExpeditionDate}
-                    onChange={(e) => setFormExpeditionDate(e.target.value)}
-                    className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2"
-                  />
-                </div>
-
-                <div>
-                  <label className="mb-1 block text-xs font-bold text-slate-700">
-                    Prazo (dias úteis)
-                  </label>
-                  <input
-                    type="number"
-                    min={0}
-                    max={60}
-                    value={formDeliveryDays}
-                    onChange={(e) => setFormDeliveryDays(Number(e.target.value))}
-                    className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 font-semibold"
-                  />
-                </div>
-
-                <div>
-                  <label className="mb-1 block text-xs font-bold text-slate-700">Modal</label>
-                  <select
-                    value={formModal}
-                    onChange={(e) => setFormModal(e.target.value as ModalType)}
-                    className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 font-semibold"
-                  >
-                    <option value="RODOVIÁRIO">RODOVIÁRIO</option>
-                    <option value="AÉREO">AÉREO</option>
-                  </select>
-                </div>
-
-                <div>
-                  <label className="mb-1 block text-xs font-bold text-sky-800">
-                    Previsão Calculada
-                  </label>
-                  <div className="flex h-[38px] items-center rounded-lg border border-sky-200 bg-sky-50 px-3 text-xs font-bold text-sky-900">
-                    {formatDateBr(
-                      calculateExpectedDeliveryDate(
-                        formExpeditionDate || null,
-                        formDeliveryDays,
-                        holidays
-                      )
-                    )}
-                  </div>
-                </div>
-              </div>
-
-              <div className="space-y-2.5">
-                <div className="flex items-center justify-between">
-                  <label className="text-xs font-bold uppercase text-slate-700">
-                    Volumes (C x L x A cm • Peso kg) — Total:{' '}
-                    <span className="text-sky-700">
-                      {formVolumes.length} vol • {getTotalWeightKg(formVolumes).toFixed(2)} kg •{' '}
-                      {getTotalCubageM3(formVolumes).toFixed(4)} m³
-                    </span>
-                  </label>
-                  <button
-                    type="button"
-                    onClick={() =>
-                      setFormVolumes((prev) => [
-                        ...prev,
-                        {
-                          id: `fv-${Date.now()}-${prev.length}`,
-                          lengthCm: 35,
-                          widthCm: 25,
-                          heightCm: 15,
-                          weightKg: 1.5,
-                        },
-                      ])
-                    }
-                    className="inline-flex items-center gap-1 rounded-lg bg-sky-50 px-2.5 py-1 text-xs font-semibold text-sky-700 hover:bg-sky-100"
-                  >
-                    <Plus className="h-3.5 w-3.5" />
-                    Adicionar Volume
-                  </button>
-                </div>
-
-                <div className="space-y-2">
-                  {formVolumes.map((vol, idx) => (
-                    <div
-                      key={vol.id}
-                      className="grid grid-cols-2 gap-2 rounded-lg border border-slate-200 bg-slate-50/70 p-2.5 sm:grid-cols-6 sm:items-center"
-                    >
-                      <span className="text-xs font-bold text-slate-600">Volume {idx + 1}</span>
-                      <input
-                        type="number"
-                        value={vol.lengthCm}
-                        onChange={(e) => {
-                          const val = Number(e.target.value);
-                          setFormVolumes((prev) =>
-                            prev.map((item) =>
-                              item.id === vol.id ? { ...item, lengthCm: val } : item
-                            )
-                          );
-                        }}
-                        placeholder="Comp (cm)"
-                        className="rounded border border-slate-300 bg-white px-2 py-1 text-xs"
-                      />
-                      <input
-                        type="number"
-                        value={vol.widthCm}
-                        onChange={(e) => {
-                          const val = Number(e.target.value);
-                          setFormVolumes((prev) =>
-                            prev.map((item) =>
-                              item.id === vol.id ? { ...item, widthCm: val } : item
-                            )
-                          );
-                        }}
-                        placeholder="Larg (cm)"
-                        className="rounded border border-slate-300 bg-white px-2 py-1 text-xs"
-                      />
-                      <input
-                        type="number"
-                        value={vol.heightCm}
-                        onChange={(e) => {
-                          const val = Number(e.target.value);
-                          setFormVolumes((prev) =>
-                            prev.map((item) =>
-                              item.id === vol.id ? { ...item, heightCm: val } : item
-                            )
-                          );
-                        }}
-                        placeholder="Alt (cm)"
-                        className="rounded border border-slate-300 bg-white px-2 py-1 text-xs"
-                      />
-                      <input
-                        type="number"
-                        step="0.01"
-                        value={vol.weightKg}
-                        onChange={(e) => {
-                          const val = Number(e.target.value);
-                          setFormVolumes((prev) =>
-                            prev.map((item) =>
-                              item.id === vol.id ? { ...item, weightKg: val } : item
-                            )
-                          );
-                        }}
-                        placeholder="Peso (kg)"
-                        className="rounded border border-slate-300 bg-white px-2 py-1 text-xs"
-                      />
-                      <div className="flex items-center justify-between gap-2 sm:justify-end">
-                        <span className="font-mono text-[11px] text-slate-500">
-                          {getVolumeCubageM3(vol).toFixed(4)} m³
-                        </span>
-                        {formVolumes.length > 1 && (
-                          <button
-                            type="button"
-                            onClick={() =>
-                              setFormVolumes((prev) => prev.filter((item) => item.id !== vol.id))
-                            }
-                            className="rounded p-1 text-rose-600 hover:bg-rose-50"
-                          >
-                            <Trash2 className="h-3.5 w-3.5" />
-                          </button>
-                        )}
-                      </div>
-                    </div>
+              <div>
+                <label className="block text-slate-400 mb-1">Solicitante</label>
+                <select
+                  value={formRequester}
+                  onChange={(e) => setFormRequester(e.target.value)}
+                  className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-1.5 text-white"
+                >
+                  {requesters.map((r) => (
+                    <option key={r.id} value={r.name}>
+                      {r.name}
+                    </option>
                   ))}
-                </div>
+                </select>
               </div>
+            </div>
 
-              <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-                <div>
-                  <label className="mb-1 block text-xs font-bold text-slate-700">
-                    Transportadora Vencedora
-                  </label>
-                  <select
-                    value={formWinner}
-                    onChange={(e) => setFormWinner(e.target.value)}
-                    className="w-full rounded-lg border border-slate-300 px-3 py-2 font-semibold"
-                  >
-                    {formProposals.map((p) => (
-                      <option key={p.carrierCode} value={p.carrierName}>
-                        {p.carrierName} ({formatCurrencyBrl(p.price)})
-                      </option>
-                    ))}
-                  </select>
-                </div>
-
-                <div>
-                  <label className="mb-1 block text-xs font-bold text-slate-700">
-                    RENEGOCIAÇÃO (R$)
-                  </label>
-                  <input
-                    type="number"
-                    step="0.01"
-                    value={formRenegotiation}
-                    onChange={(e) => setFormRenegotiation(e.target.value)}
-                    placeholder="Opcional"
-                    className="w-full rounded-lg border border-slate-300 px-3 py-2"
-                  />
-                </div>
-
-                <div>
-                  <label className="mb-1 block text-xs font-bold text-slate-700">
-                    Obs. ao Transportador
-                  </label>
-                  <input
-                    type="text"
-                    value={formCarrierNote}
-                    onChange={(e) => setFormCarrierNote(e.target.value)}
-                    className="w-full rounded-lg border border-slate-300 px-3 py-2"
-                  />
-                </div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+              <div>
+                <label className="block text-slate-400 mb-1">Cliente / Destino</label>
+                <input
+                  type="text"
+                  value={formCustomerName}
+                  onChange={(e) => setFormCustomerName(e.target.value)}
+                  className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-1.5 text-white"
+                />
               </div>
+              <div>
+                <label className="block text-slate-400 mb-1">CNPJ Destinatário</label>
+                <input
+                  type="text"
+                  value={formRecipientCnpj}
+                  onChange={(e) => setFormRecipientCnpj(e.target.value)}
+                  className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-1.5 text-white"
+                />
+              </div>
+            </div>
 
-              <div className="flex items-center justify-end gap-3 border-t border-slate-200 pt-4">
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
+              <div>
+                <label className="block text-slate-400 mb-1">Origem Cidade</label>
+                <input
+                  type="text"
+                  value={formOriginCity}
+                  onChange={(e) => setFormOriginCity(e.target.value)}
+                  className="w-full rounded-lg border border-slate-700 bg-slate-950 px-2.5 py-1.5 text-white"
+                />
+              </div>
+              <div>
+                <label className="block text-slate-400 mb-1">Origem UF</label>
+                <input
+                  type="text"
+                  maxLength={2}
+                  value={formOriginUf}
+                  onChange={(e) => setFormOriginUf(e.target.value)}
+                  className="w-full rounded-lg border border-slate-700 bg-slate-950 px-2.5 py-1.5 text-white uppercase"
+                />
+              </div>
+              <div>
+                <label className="block text-slate-400 mb-1">Destino Cidade</label>
+                <input
+                  type="text"
+                  value={formDestCity}
+                  onChange={(e) => setFormDestCity(e.target.value)}
+                  className="w-full rounded-lg border border-slate-700 bg-slate-950 px-2.5 py-1.5 text-white"
+                />
+              </div>
+              <div>
+                <label className="block text-slate-400 mb-1">Destino UF</label>
+                <input
+                  type="text"
+                  maxLength={2}
+                  value={formDestUf}
+                  onChange={(e) => setFormDestUf(e.target.value)}
+                  className="w-full rounded-lg border border-slate-700 bg-slate-950 px-2.5 py-1.5 text-white uppercase"
+                />
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-4 gap-3 text-xs">
+              <div>
+                <label className="block text-slate-400 mb-1">Modalidade</label>
+                <select
+                  value={formPaymentMode}
+                  onChange={(e) => setFormPaymentMode(e.target.value as PaymentMode)}
+                  className="w-full rounded-lg border border-slate-700 bg-slate-950 px-2.5 py-1.5 text-white"
+                >
+                  <option value="REMETENTE (CIF)">REMETENTE (CIF)</option>
+                  <option value="DESTINATÁRIO (FOB)">DESTINATÁRIO (FOB)</option>
+                </select>
+              </div>
+              <div>
+                <label className="block text-slate-400 mb-1">Preferência</label>
+                <select
+                  value={formPreference}
+                  onChange={(e) => setFormPreference(e.target.value as PreferenceType)}
+                  className="w-full rounded-lg border border-slate-700 bg-slate-950 px-2.5 py-1.5 text-white"
+                >
+                  <option value="PREÇO">PREÇO</option>
+                  <option value="PRAZO">PRAZO</option>
+                  <option value="PREÇO/PRAZO">PREÇO/PRAZO</option>
+                  <option value="OUTROS">OUTROS</option>
+                </select>
+              </div>
+              <div>
+                <label className="block text-slate-400 mb-1">Prazo (dias úteis)</label>
+                <input
+                  type="number"
+                  min={0}
+                  value={formDeliveryDays}
+                  onChange={(e) => setFormDeliveryDays(Number(e.target.value))}
+                  className="w-full rounded-lg border border-slate-700 bg-slate-950 px-2.5 py-1.5 text-white"
+                />
+              </div>
+              <div>
+                <label className="block text-slate-400 mb-1">Valor NF (R$)</label>
+                <input
+                  type="number"
+                  step="0.01"
+                  value={formInvoiceValue}
+                  onChange={(e) => setFormInvoiceValue(Number(e.target.value))}
+                  className="w-full rounded-lg border border-slate-700 bg-slate-950 px-2.5 py-1.5 text-white"
+                />
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+              <div>
+                <label className="block text-slate-400 mb-1">CNPJ Remetente</label>
+                <input
+                  type="text"
+                  value={formSenderCnpj}
+                  onChange={(e) => setFormSenderCnpj(e.target.value)}
+                  className="w-full rounded-lg border border-slate-700 bg-slate-950 px-2.5 py-1.5 text-white"
+                />
+              </div>
+              <div>
+                <label className="block text-slate-400 mb-1">Modal</label>
+                <select
+                  value={formModal}
+                  onChange={(e) => setFormModal(e.target.value as ModalType)}
+                  className="w-full rounded-lg border border-slate-700 bg-slate-950 px-2.5 py-1.5 text-white"
+                >
+                  <option value="RODOVIÁRIO">RODOVIÁRIO</option>
+                  <option value="AÉREO">AÉREO</option>
+                </select>
+              </div>
+              <div>
+                <label className="block text-slate-400 mb-1">Data de Saída</label>
+                <input
+                  type="date"
+                  value={formExpeditionDate}
+                  onChange={(e) => setFormExpeditionDate(e.target.value)}
+                  className="w-full rounded-lg border border-slate-700 bg-slate-950 px-2.5 py-1.5 text-white"
+                />
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+              <div>
+                <label className="block text-slate-400 mb-1">Conteúdo / Mercadoria</label>
+                <input
+                  type="text"
+                  value={formCargoContent}
+                  onChange={(e) => setFormCargoContent(e.target.value)}
+                  className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-1.5 text-white"
+                />
+              </div>
+              <div>
+                <label className="block text-slate-400 mb-1">Embalagem</label>
+                <select
+                  value={formBoxType}
+                  onChange={(e) => setFormBoxType(e.target.value)}
+                  className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-1.5 text-white"
+                >
+                  {boxes.map((b) => (
+                    <option key={b.id} value={b.name}>
+                      {b.name} ({b.code})
+                    </option>
+                  ))}
+                </select>
+              </div>
+            </div>
+
+            <div className="text-xs">
+              <label className="block text-slate-400 mb-1">Observação para Transportadora</label>
+              <input
+                type="text"
+                value={formCarrierNote}
+                onChange={(e) => setFormCarrierNote(e.target.value)}
+                className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-1.5 text-white"
+              />
+            </div>
+
+            {/* Volumes */}
+            <div className="space-y-2 text-xs">
+              <div className="flex items-center justify-between">
+                <span className="font-semibold text-slate-300">
+                  Volumes ({formVolumes.length}) — Total:{' '}
+                  {getTotalCubageM3(formVolumes).toFixed(4)} m³ |{' '}
+                  {getTotalWeightKg(formVolumes).toFixed(2)} kg
+                </span>
                 <button
                   type="button"
-                  onClick={() => setIsQuoteModalOpen(false)}
-                  className="rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50"
+                  onClick={() =>
+                    setFormVolumes((prev) => [
+                      ...prev,
+                      {
+                        id: `fv-${Date.now()}-${prev.length}`,
+                        lengthCm: 36,
+                        widthCm: 18,
+                        heightCm: 10,
+                        weightKg: 1.0,
+                      },
+                    ])
+                  }
+                  className="text-indigo-400 hover:text-indigo-300 font-semibold"
                 >
-                  Cancelar
-                </button>
-                <button
-                  type="submit"
-                  className="rounded-lg bg-sky-600 px-5 py-2 text-sm font-bold text-white shadow-sm hover:bg-sky-500"
-                >
-                  {editingQuoteId ? 'Salvar Alterações' : 'Salvar Cotação'}
+                  + Adicionar volume
                 </button>
               </div>
-            </form>
-          </div>
+              {formVolumes.map((v, idx) => (
+                <div key={v.id} className="grid grid-cols-5 gap-2 items-center">
+                  <input
+                    type="number"
+                    value={v.lengthCm}
+                    onChange={(e) =>
+                      setFormVolumes((prev) =>
+                        prev.map((item, i) =>
+                          i === idx ? { ...item, lengthCm: Number(e.target.value) } : item
+                        )
+                      )
+                    }
+                    placeholder="C (cm)"
+                    className="rounded-lg border border-slate-700 bg-slate-950 px-2 py-1 text-white"
+                  />
+                  <input
+                    type="number"
+                    value={v.widthCm}
+                    onChange={(e) =>
+                      setFormVolumes((prev) =>
+                        prev.map((item, i) =>
+                          i === idx ? { ...item, widthCm: Number(e.target.value) } : item
+                        )
+                      )
+                    }
+                    placeholder="L (cm)"
+                    className="rounded-lg border border-slate-700 bg-slate-950 px-2 py-1 text-white"
+                  />
+                  <input
+                    type="number"
+                    value={v.heightCm}
+                    onChange={(e) =>
+                      setFormVolumes((prev) =>
+                        prev.map((item, i) =>
+                          i === idx ? { ...item, heightCm: Number(e.target.value) } : item
+                        )
+                      )
+                    }
+                    placeholder="A (cm)"
+                    className="rounded-lg border border-slate-700 bg-slate-950 px-2 py-1 text-white"
+                  />
+                  <input
+                    type="number"
+                    step="0.05"
+                    value={v.weightKg}
+                    onChange={(e) =>
+                      setFormVolumes((prev) =>
+                        prev.map((item, i) =>
+                          i === idx ? { ...item, weightKg: Number(e.target.value) } : item
+                        )
+                      )
+                    }
+                    placeholder="Peso (kg)"
+                    className="rounded-lg border border-slate-700 bg-slate-950 px-2 py-1 text-white"
+                  />
+                  {formVolumes.length > 1 && (
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setFormVolumes((prev) => prev.filter((_, i) => i !== idx))
+                      }
+                      className="text-rose-400 hover:text-rose-300 justify-self-center"
+                    >
+                      <Trash2 className="h-3.5 w-3.5" />
+                    </button>
+                  )}
+                </div>
+              ))}
+            </div>
+
+            {/* Valores Cotados por Transportadora */}
+            <div className="space-y-2 text-xs">
+              <span className="font-semibold text-slate-300">Valores Cotados (R$)</span>
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                {formProposals.map((p, idx) => (
+                  <div
+                    key={`${p.carrierCode}-${p.carrierName}`}
+                    className="rounded-lg border border-slate-800 bg-slate-950/70 p-2 space-y-1"
+                  >
+                    <span className="font-medium text-slate-300 block truncate">
+                      {p.carrierName}
+                    </span>
+                    <input
+                      type="number"
+                      step="0.01"
+                      value={p.price ?? ''}
+                      onChange={(e) =>
+                        setFormProposals((prev) =>
+                          prev.map((item, i) =>
+                            i === idx
+                              ? {
+                                  ...item,
+                                  price: e.target.value === '' ? null : Number(e.target.value),
+                                }
+                              : item
+                          )
+                        )
+                      }
+                      placeholder="Valor R$"
+                      className="w-full rounded border border-slate-700 bg-slate-900 px-2 py-1 text-white"
+                    />
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            <div className="flex justify-end gap-2 pt-2 border-t border-slate-800 text-xs">
+              <button
+                type="button"
+                onClick={() => setIsQuoteModalOpen(false)}
+                className="rounded-lg border border-slate-700 bg-slate-800 px-4 py-2 text-slate-300 hover:text-white"
+              >
+                Cancelar
+              </button>
+              <button
+                type="submit"
+                className="rounded-lg bg-indigo-600 px-4 py-2 font-semibold text-white hover:bg-indigo-500"
+              >
+                Salvar Cotação
+              </button>
+            </div>
+          </form>
         </div>
       )}
     </div>

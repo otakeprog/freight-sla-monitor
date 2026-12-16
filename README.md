@@ -36,3 +36,24 @@ freight-sla-monitor/
 ├── docker-compose.yml    # Orquestração de serviços (em preparação)
 ├── .gitignore            # Regras de exclusão de arquivos do Git
 └── README.md             # Documentação do projeto
+
+## O Que Foi Configurado no Front-end
+
+1. **Projeto React + TypeScript com Vite:** estruturado dentro de `frontend/` com scripts de desenvolvimento (`npm run dev`) e build (`npm run build`).
+2. **Tailwind CSS v4 via plugin do Vite:**
+   * Instalação de `tailwindcss` e `@tailwindcss/vite` como dependências de desenvolvimento.
+   * Registro do plugin `tailwindcss()` no `frontend/vite.config.ts`.
+   * Importação `@import "tailwindcss";` no `frontend/src/index.css` e importação desse CSS no `frontend/src/main.tsx`.
+3. **Biblioteca de Ícones:** instalação de `lucide-react` para os ícones de navegação, status, alertas e ações.
+4. **Módulos da Interface (`frontend/src/App.tsx`):**
+   * Navegação lateral agrupada em **Operação** (*Visão Geral / KPIs*, *Nova Cotação & Disparo*, *Monitoramento de Entregas*), **Cadastros** (*Transportadoras*, *Solicitantes / Vendedores*, *Clientes & CNPJ ROSA*, *Caixas & Feriados*) e **Inteligência** (*Relatórios & Análises*).
+   * Cartões de KPI e blocos de atenção operacional (rotas em atraso com dias vencidos, entregas previstas para hoje e rotas ativas em contagem regressiva).
+   * Exportação de dados em formato CSV e massa inicial de teste com dados fictícios para demonstração.
+
+## Como Executar Localmente
+
+No terminal, acesse a pasta `frontend/` e instale as dependências:
+
+```bash
+cd frontend
+npm install

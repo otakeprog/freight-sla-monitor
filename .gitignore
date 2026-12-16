@@ -1,0 +1,35 @@
+# Variáveis de ambiente e segredos
+.env
+.env.*
+!.env.example
+backend/.env
+frontend/.env
+
+# Python / Backend
+.venv/
+venv/
+backend/.venv/
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Node / Frontend
+node_modules/
+frontend/node_modules/
+dist/
+frontend/dist/
+.vite/
+
+# Planilhas e arquivos operacionais reais (dados sensíveis)
+*.xlsx
+*.xls
+*.csv
+
+# Sistema Operacional e Editores
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

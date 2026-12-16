@@ -24,21 +24,21 @@
 
 ## Fase 1 — Modelagem de Dados, Permissões Granulares e Banco de Dados
 
-* [ ] Definir a stack do `backend/` e do banco de dados.
-* [ ] Modelar autenticação e controle de acesso granular:
-  * [ ] `users` e `roles` (`ADM`, `LOGISTICA`, `VENDEDOR`).
-  * [ ] `permissions` e `role_permissions` / `user_permissions` (permissões granulares por recurso e ação: ver, cadastrar/criar, editar, excluir, operar/disparar, exportar, administrar licenças).
-  * [ ] Regras de escopo/visibilidade (ex.: vendedor restrito aos próprios pedidos/entregas vs. visão operacional).
-* [ ] Modelar entidades de cadastro, operação, fiscal e integrações:
-  * [ ] `carriers` (transportadoras, status ativo/inativo, contatos e configuração de integração).
-  * [ ] `requesters` (solicitantes / vendedores).
-  * [ ] `clients` (clientes/destinatários, endereço/CEP e flag/alerta de `CNPJ ROSA`).
-  * [ ] `packaging` (tipos/dimensões de caixas e embalagens).
-  * [ ] `holidays` (feriados nacionais sincronizados + estaduais/municipais/locais).
-  * [ ] `quotations` e `deliveries_sla` (cotações, disparos, status de rota, ocorrências e prazos).
-  * [ ] `invoices_danfe` (chave de acesso, número da NF-e, XML/PDF do DANFE e vínculo com cotação/entrega).
-  * [ ] `email_configs`, `email_logs` e `carrier_events` (configuração de e-mail por padrão/provedor, histórico de envios e eventos recebidos de transportadoras).
-* [ ] Criar migrations iniciais e script de *seed* com usuários de teste (`ADM`, `LOGISTICA`, `VENDEDOR`), permissões padrão e dados fictícios.
+  * [x] Definir a stack do `backend/` e do banco de dados (`Python + FastAPI + SQLAlchemy + Alembic + PostgreSQL`).
+  * [x] Modelar autenticação e controle de acesso granular:
+  * [x] `users` e `roles` (`ADM`, `LOGISTICA`, `VENDEDOR`).
+  * [x] `permissions` e `role_permissions` / `user_permissions` (permissões granulares por recurso e ação: ver, cadastrar/criar, editar, excluir, operar/disparar, exportar, administrar licenças).
+  * [x] Regras de escopo/visibilidade (ex.: vendedor restrito aos próprios pedidos/entregas vs. visão operacional).
+  * [x] Modelar entidades de cadastro, operação, fiscal e integrações:
+  * [x] `carriers` (transportadoras, status ativo/inativo, contatos e configuração de integração).
+  * [x] `requesters` (solicitantes / vendedores).
+  * [x] `clients` (clientes/destinatários, endereço/CEP e flag/alerta de `CNPJ ROSA`).
+  * [x] `packaging` (tipos/dimensões de caixas e embalagens).
+  * [x] `holidays` (feriados nacionais sincronizados + estaduais/municipais/locais).
+  * [x] `quotations` e `deliveries_sla` (cotações, disparos, status de rota, ocorrências e prazos).
+  * [x] `invoices_danfe` (chave de acesso, número da NF-e, XML/PDF do DANFE e vínculo com cotação/entrega).
+  * [x] `email_configs`, `email_logs` e `carrier_events` (configuração de e-mail por padrão/provedor, histórico de envios e eventos recebidos de transportadoras).
+  * [x] Criar migrations iniciais (`Alembic`), script de *seed* (`app/db/seed.py`) com usuários de teste (`ADM`, `LOGISTICA`, `VENDEDOR`), permissões padrão e dados fictícios, e testes automatizados (`pytest`) no CI.
 
 ---
 
@@ -104,7 +104,7 @@
 
 ## Anotações e Decisões Técnicas
 
-* **Stack escolhida para o `backend/`:** *(preencher aqui)*
+* **Stack escolhida para o `backend/`:** Python 3.12 + FastAPI + SQLAlchemy 2.0 + Alembic + PostgreSQL 16 (testes com Pytest)
 * **Estratégia fiscal / captura de DANFE:** *(preencher aqui: API fiscal, consulta de NF-e/DANFE, integração com emissor/XML/PDF)*
 * **Padrão de e-mail da logística:** *(preencher aqui: serviço padrão/SMTP com configuração inicial Gmail e suporte a outros provedores)*
 * **Formato de entrada de dados das transportadoras:** *(preencher aqui: webhook/API REST, payload padrão, autenticação)*

@@ -10,6 +10,7 @@ from app.db.session import get_db
 from app.models.master_data import Client
 from app.models.operations import Quotation
 from app.models.rbac import Role, User
+from app.models.operations import Quotation, QuotationVolume
 
 router = APIRouter(prefix="/quotations", tags=["quotations"])
 
@@ -127,3 +128,74 @@ def update_quotation(
     db.commit()
     db.refresh(quotation)
     return quotation
+
+class QuotationVolumeOut(BaseModel):
+    id: int
+    quotation_id: int
+    sequence: int
+    length_cm: float | None = None
+    width_cm: float | None = None
+    height_cm: float | None = None
+    weight_kg: float | None = None
+
+    model_config = {"from_attributes": True}
+
+
+class QuotationVolumeCreate(BaseModel):
+    sequence: int
+    length_cm: float | None = None
+    width_cm: float | None = None
+    height_cm: float | None = None
+    weight_kg: float | None = None
+
+
+@router.get("/{quotation_id}/volumes", response_model=list[QuotationVolumeOut])
+def list_quotation_volumes(
+    quotation_id: int,
+    _current_user: User = Depends(get_current_user),
+    _perm: User = Depends(require_permission("quotations:read")),
+    db: Session = Depends(get_db),
+):
+    if db.get(Quotation, quotation_id) is None:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Cotação não encontrada",
+        )
+    stmt = (
+        select(QuotationVolume)
+        .where(QuotationVolume.quotation_id == quotation_id)
+        .order_by(QuotationVolume.sequence.asc(), QuotationVolume.id.asc())
+    )
+    return list(db.scalars(stmt).all())
+
+
+@router.post(
+    "/{quotation_id}/volumes",
+    response_model=QuotationVolumeOut,
+    status_code=status.HTTP_201_CREATED,
+)
+def create_quotation_volume(
+    quotation_id: int,
+    body: QuotationVolumeCreate,
+    _current_user: User = Depends(get_current_user),
+    _perm: User = Depends(require_permission("quotations:create")),
+    db: Session = Depends(get_db),
+):
+    if db.get(Quotation, quotation_id) is None:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Cotação não encontrada",
+        )
+
+    volume = QuotationVolume(
+        quotation_id=quotation_id,
+        sequence=body.sequence,
+        length_cm=body.length_cm,
+        width_cm=body.width_cm,
+        height_cm=body.height_cm,
+        weight_kg=body.weight_kg,
+    )
+    db.add(volume)
+    db.commit()
+    db.refresh(volume)
+    return volume

@@ -219,3 +219,73 @@ def test_get_and_patch_quotation_not_found_returns_404():
         json={"carrier_note": "Teste 404"},
     )
     assert patch_res.status_code in (403, 404)
+
+def test_create_and_list_quotation_volumes():
+    db = SessionLocal()
+    try:
+        run_seed(db)
+    finally:
+        db.close()
+
+    login_res = client.post(
+        "/auth/login",
+        json={"email": "vendedor@freight.local", "password": "Vendedor@123"},
+    )
+    assert login_res.status_code == 200
+    headers = {"Authorization": f"Bearer {login_res.json()['access_token']}"}
+
+    created_quotation = client.post(
+        "/quotations",
+        headers=headers,
+        json={
+            "code": f"26/{uuid4().hex[:6]}",
+            "client_id": 1,
+            "payment_mode": "CIF",
+        },
+    )
+    assert created_quotation.status_code == 201
+    quotation_id = created_quotation.json()["id"]
+
+    created_vol = client.post(
+        f"/quotations/{quotation_id}/volumes",
+        headers=headers,
+        json={
+            "sequence": 1,
+            "length_cm": 40.0,
+            "width_cm": 30.0,
+            "height_cm": 25.0,
+            "weight_kg": 4.5,
+        },
+    )
+    assert created_vol.status_code == 201
+    assert created_vol.json()["sequence"] == 1
+    assert created_vol.json()["weight_kg"] == 4.5
+
+    listed = client.get(f"/quotations/{quotation_id}/volumes", headers=headers)
+    assert listed.status_code == 200
+    assert any(item["id"] == created_vol.json()["id"] for item in listed.json())
+
+
+def test_quotation_volumes_not_found_returns_404():
+    db = SessionLocal()
+    try:
+        run_seed(db)
+    finally:
+        db.close()
+
+    login_res = client.post(
+        "/auth/login",
+        json={"email": "vendedor@freight.local", "password": "Vendedor@123"},
+    )
+    assert login_res.status_code == 200
+    headers = {"Authorization": f"Bearer {login_res.json()['access_token']}"}
+
+    assert client.get("/quotations/999999/volumes", headers=headers).status_code == 404
+    assert (
+        client.post(
+            "/quotations/999999/volumes",
+            headers=headers,
+            json={"sequence": 1, "weight_kg": 2.0},
+        ).status_code
+        == 404
+    )

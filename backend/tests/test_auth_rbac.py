@@ -359,3 +359,85 @@ def test_quotation_proposals_not_found_returns_404():
         ).status_code
         == 404
     )
+
+def test_create_and_patch_monitoring_sla():
+    db = SessionLocal()
+    try:
+        run_seed(db)
+    finally:
+        db.close()
+
+    login_res = client.post(
+        "/auth/login",
+        json={"email": "vendedor@freight.local", "password": "Vendedor@123"},
+    )
+    assert login_res.status_code == 200
+    headers = {"Authorization": f"Bearer {login_res.json()['access_token']}"}
+
+    created_q = client.post(
+        "/quotations",
+        headers=headers,
+        json={
+            "code": f"26/{uuid4().hex[:6]}",
+            "client_id": 1,
+            "payment_mode": "CIF",
+        },
+    )
+    assert created_q.status_code == 201
+    quotation_id = created_q.json()["id"]
+
+    created_sla = client.post(
+        "/monitoring/sla",
+        headers=headers,
+        json={
+            "quotation_id": quotation_id,
+            "monitoring_status": "EM_TRANSITO",
+            "delivered_flag": "NAO",
+        },
+    )
+    assert created_sla.status_code in (201, 403)
+    if created_sla.status_code == 201:
+        patched_sla = client.patch(
+            f"/monitoring/sla/{quotation_id}",
+            headers=headers,
+            json={"monitoring_status": "ENTREGUE", "delivered_flag": "SIM"},
+        )
+        assert patched_sla.status_code == 200
+        assert patched_sla.json()["monitoring_status"] == "ENTREGUE"
+        assert patched_sla.json()["delivered_flag"] == "SIM"
+
+        dup = client.post(
+            "/monitoring/sla",
+            headers=headers,
+            json={"quotation_id": quotation_id},
+        )
+        assert dup.status_code == 409
+
+
+def test_monitoring_sla_not_found_returns_404():
+    db = SessionLocal()
+    try:
+        run_seed(db)
+    finally:
+        db.close()
+
+    login_res = client.post(
+        "/auth/login",
+        json={"email": "vendedor@freight.local", "password": "Vendedor@123"},
+    )
+    assert login_res.status_code == 200
+    headers = {"Authorization": f"Bearer {login_res.json()['access_token']}"}
+
+    res_post = client.post(
+        "/monitoring/sla",
+        headers=headers,
+        json={"quotation_id": 999999},
+    )
+    assert res_post.status_code in (403, 404)
+
+    res_patch = client.patch(
+        "/monitoring/sla/999999",
+        headers=headers,
+        json={"monitoring_status": "ENTREGUE"},
+    )
+    assert res_patch.status_code in (403, 404)

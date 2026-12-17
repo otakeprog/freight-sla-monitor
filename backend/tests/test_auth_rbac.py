@@ -3,6 +3,7 @@ from fastapi.testclient import TestClient
 from app.db.seed import run_seed
 from app.db.session import SessionLocal
 from app.main import app
+from uuid import uuid4
 
 client = TestClient(app)
 
@@ -84,3 +85,23 @@ def test_monitoring_sla_endpoint_requires_permission():
     token = login_res.json()["access_token"]
     res = client.get("/monitoring/sla", headers={"Authorization": f"Bearer {token}"})
     assert res.status_code == 200
+
+def test_create_quotation_with_permission():
+    db = SessionLocal()
+    try:
+        run_seed(db)
+    finally:
+        db.close()
+
+    login_res = client.post(
+        "/auth/login",
+        json={"email": "vendedor@freight.local", "password": "Vendedor@123"},
+    )
+    token = login_res.json()["access_token"]
+    res = client.post(
+    "/quotations",
+    headers={"Authorization": f"Bearer {token}"},
+    json={"code": f"26/{uuid4().hex[:6]}", "client_id": 1, "payment_mode": "CIF"},
+    )
+    assert res.status_code == 201
+    assert res.json()["client_id"] == 1

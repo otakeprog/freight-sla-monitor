@@ -13,8 +13,8 @@ router = APIRouter(prefix="/monitoring", tags=["monitoring"])
 class DeliverySlaOut(BaseModel):
     id: int
     quotation_id: int | None = None
-    carrier_id: int | None = None
-    sla_status: str | None = None
+    monitoring_status: str | None = None
+    delivered_flag: str | None = None
 
     model_config = {"from_attributes": True}
 

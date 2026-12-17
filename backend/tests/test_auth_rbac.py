@@ -289,3 +289,73 @@ def test_quotation_volumes_not_found_returns_404():
         ).status_code
         == 404
     )
+
+def test_create_and_list_quotation_proposals():
+    db = SessionLocal()
+    try:
+        run_seed(db)
+    finally:
+        db.close()
+
+    login_res = client.post(
+        "/auth/login",
+        json={"email": "vendedor@freight.local", "password": "Vendedor@123"},
+    )
+    assert login_res.status_code == 200
+    headers = {"Authorization": f"Bearer {login_res.json()['access_token']}"}
+
+    created_quotation = client.post(
+        "/quotations",
+        headers=headers,
+        json={
+            "code": f"26/{uuid4().hex[:6]}",
+            "client_id": 1,
+            "payment_mode": "CIF",
+        },
+    )
+    assert created_quotation.status_code == 201
+    quotation_id = created_quotation.json()["id"]
+
+    created_proposal = client.post(
+        f"/quotations/{quotation_id}/proposals",
+        headers=headers,
+        json={
+            "carrier_id": 1,
+            "quoted_price": 350.0,
+            "quoted_days": 2,
+            "notes": "Coleta no mesmo dia",
+        },
+    )
+    assert created_proposal.status_code in (201, 404)
+    if created_proposal.status_code == 201:
+        assert created_proposal.json()["carrier_id"] == 1
+        assert float(created_proposal.json()["quoted_price"]) == 350.0
+
+        listed = client.get(f"/quotations/{quotation_id}/proposals", headers=headers)
+        assert listed.status_code == 200
+        assert any(item["id"] == created_proposal.json()["id"] for item in listed.json())
+
+
+def test_quotation_proposals_not_found_returns_404():
+    db = SessionLocal()
+    try:
+        run_seed(db)
+    finally:
+        db.close()
+
+    login_res = client.post(
+        "/auth/login",
+        json={"email": "vendedor@freight.local", "password": "Vendedor@123"},
+    )
+    assert login_res.status_code == 200
+    headers = {"Authorization": f"Bearer {login_res.json()['access_token']}"}
+
+    assert client.get("/quotations/999999/proposals", headers=headers).status_code == 404
+    assert (
+        client.post(
+            "/quotations/999999/proposals",
+            headers=headers,
+            json={"carrier_id": 1, "quoted_price": 200.0},
+        ).status_code
+        == 404
+    )

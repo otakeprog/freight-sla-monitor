@@ -11,6 +11,8 @@ from app.models.master_data import Client
 from app.models.operations import Quotation
 from app.models.rbac import Role, User
 from app.models.operations import Quotation, QuotationVolume
+from app.models.master_data import Carrier, Client
+from app.models.operations import Quotation, QuotationProposal, QuotationVolume
 
 router = APIRouter(prefix="/quotations", tags=["quotations"])
 
@@ -199,3 +201,76 @@ def create_quotation_volume(
     db.commit()
     db.refresh(volume)
     return volume
+
+class QuotationProposalOut(BaseModel):
+    id: int
+    quotation_id: int
+    carrier_id: int
+    quoted_price: float | None = None
+    quoted_days: int | None = None
+    notes: str | None = None
+
+    model_config = {"from_attributes": True}
+
+
+class QuotationProposalCreate(BaseModel):
+    carrier_id: int
+    quoted_price: float | None = None
+    quoted_days: int | None = None
+    notes: str | None = None
+
+
+@router.get("/{quotation_id}/proposals", response_model=list[QuotationProposalOut])
+def list_quotation_proposals(
+    quotation_id: int,
+    _current_user: User = Depends(get_current_user),
+    _perm: User = Depends(require_permission("quotations:read")),
+    db: Session = Depends(get_db),
+):
+    if db.get(Quotation, quotation_id) is None:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Cotação não encontrada",
+        )
+    stmt = (
+        select(QuotationProposal)
+        .where(QuotationProposal.quotation_id == quotation_id)
+        .order_by(QuotationProposal.id.asc())
+    )
+    return list(db.scalars(stmt).all())
+
+
+@router.post(
+    "/{quotation_id}/proposals",
+    response_model=QuotationProposalOut,
+    status_code=status.HTTP_201_CREATED,
+)
+def create_quotation_proposal(
+    quotation_id: int,
+    body: QuotationProposalCreate,
+    _current_user: User = Depends(get_current_user),
+    _perm: User = Depends(require_permission("quotations:create")),
+    db: Session = Depends(get_db),
+):
+    if db.get(Quotation, quotation_id) is None:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Cotação não encontrada",
+        )
+    if db.get(Carrier, body.carrier_id) is None:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Transportadora não encontrada",
+        )
+
+    proposal = QuotationProposal(
+        quotation_id=quotation_id,
+        carrier_id=body.carrier_id,
+        quoted_price=body.quoted_price,
+        quoted_days=body.quoted_days,
+        notes=body.notes,
+    )
+    db.add(proposal)
+    db.commit()
+    db.refresh(proposal)
+    return proposal

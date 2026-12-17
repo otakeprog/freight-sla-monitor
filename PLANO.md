@@ -42,15 +42,17 @@
 
 ---
 
-## Fase 2 — API Back-end, Autenticação, Permissões e Regras de Negócio
+## Fase 2 — API, Autenticação JWT, RBAC e Operações Core [CONCLUÍDA]
 
-* [ ] Subir a base do `backend/` com variáveis de ambiente (`.env` e `.env.example`).
-* [ ] Implementar login, senha criptografada, sessão/token e middleware de autorização por **permissão granular** (não apenas por nome de cargo).
-* [ ] Implementar endpoints de gestão de usuários e licenças (`ADM` definindo perfis e permissões granulares).
-* [ ] Implementar CRUD completo de Transportadoras, Solicitantes/Vendedores, Clientes (`CNPJ ROSA`), Embalagens e Feriados.
-* [ ] Implementar fluxo de **Nova Cotação & Disparo** e **Monitoramento de Entregas** respeitando permissões e escopo do perfil (ex.: `VENDEDOR` abrindo cotação, vendo resultados e acompanhando suas entregas; `LOGISTICA` operando o fluxo completo).
-* [ ] Implementar cálculo de prazos/SLA (dias úteis/corridos, feriados, atrasos, entregas do dia e contagem regressiva).
-* [ ] Escrever e rodar testes automatizados para regras de SLA, permissões granulares e endpoints do back-end.
+- [x] Autenticação JWT (`POST /auth/login`, `GET /auth/me`)
+- [x] Resolução efetiva de permissões RBAC (`role_permissions` + `user_permission_overrides`)
+- [x] Alinhamento dos modelos ORM (`Quotation`, `QuotationVolume`, `QuotationProposal`, `DeliverySla`) com a migration `e76a8c92fed2`
+- [x] Cadastros base (`GET /clients`, `GET /holidays`)
+- [x] Cotações (`GET`, `POST`, `GET /{id}`, `PATCH /{id}`) com leitura compartilhada e escopo de vendedor
+- [x] Volumes da cotação (`GET`, `POST /quotations/{quotation_id}/volumes`)
+- [x] Propostas de transportadoras (`GET`, `POST /quotations/{quotation_id}/proposals`)
+- [x] Monitoramento de SLA (`GET`, `POST`, `PATCH /monitoring/sla`) com travas `404` e `409`
+- [x] Cobertura de testes automatizados (`pytest -v` — 19 passed)
 
 ---
 

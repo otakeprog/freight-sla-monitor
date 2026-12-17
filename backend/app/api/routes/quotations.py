@@ -81,3 +81,49 @@ def create_quotation(
     db.commit()
     db.refresh(quotation)
     return quotation
+
+class QuotationUpdate(BaseModel):
+    carrier_note: str | None = None
+    renegotiation_price: float | None = None
+    winner_carrier_id: int | None = None
+    delivery_business_days: int | None = None
+
+
+@router.get("/{quotation_id}", response_model=QuotationOut)
+def get_quotation(
+    quotation_id: int,
+    _current_user: User = Depends(get_current_user),
+    _perm: User = Depends(require_permission("quotations:read")),
+    db: Session = Depends(get_db),
+):
+    quotation = db.get(Quotation, quotation_id)
+    if quotation is None:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Cotação não encontrada",
+        )
+    return quotation
+
+
+@router.patch("/{quotation_id}", response_model=QuotationOut)
+def update_quotation(
+    quotation_id: int,
+    body: QuotationUpdate,
+    _current_user: User = Depends(get_current_user),
+    _perm: User = Depends(require_permission("quotations:update")),
+    db: Session = Depends(get_db),
+):
+    quotation = db.get(Quotation, quotation_id)
+    if quotation is None:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Cotação não encontrada",
+        )
+
+    updates = body.model_dump(exclude_unset=True)
+    for field, value in updates.items():
+        setattr(quotation, field, value)
+
+    db.commit()
+    db.refresh(quotation)
+    return quotation

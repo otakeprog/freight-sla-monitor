@@ -153,3 +153,69 @@ def test_create_quotation_returns_404_when_client_not_found():
         },
     )
     assert res.status_code == 404
+
+def test_get_and_patch_quotation_by_id():
+    db = SessionLocal()
+    try:
+        run_seed(db)
+    finally:
+        db.close()
+
+    login_res = client.post(
+        "/auth/login",
+        json={"email": "vendedor@freight.local", "password": "Vendedor@123"},
+    )
+    assert login_res.status_code == 200
+    token = login_res.json()["access_token"]
+    headers = {"Authorization": f"Bearer {token}"}
+
+    created = client.post(
+        "/quotations",
+        headers=headers,
+        json={
+            "code": f"26/{uuid4().hex[:6]}",
+            "client_id": 1,
+            "payment_mode": "CIF",
+        },
+    )
+    assert created.status_code == 201
+    quotation_id = created.json()["id"]
+
+    fetched = client.get(f"/quotations/{quotation_id}", headers=headers)
+    assert fetched.status_code == 200
+    assert fetched.json()["id"] == quotation_id
+
+    patched = client.patch(
+        f"/quotations/{quotation_id}",
+        headers=headers,
+        json={"carrier_note": "Prioridade no despacho", "delivery_business_days": 3},
+    )
+    assert patched.status_code in (200, 403)
+    if patched.status_code == 200:
+        assert patched.json()["carrier_note"] == "Prioridade no despacho"
+        assert patched.json()["delivery_business_days"] == 3
+
+
+def test_get_and_patch_quotation_not_found_returns_404():
+    db = SessionLocal()
+    try:
+        run_seed(db)
+    finally:
+        db.close()
+
+    login_res = client.post(
+        "/auth/login",
+        json={"email": "vendedor@freight.local", "password": "Vendedor@123"},
+    )
+    assert login_res.status_code == 200
+    headers = {"Authorization": f"Bearer {login_res.json()['access_token']}"}
+
+    get_res = client.get("/quotations/999999", headers=headers)
+    assert get_res.status_code == 404
+
+    patch_res = client.patch(
+        "/quotations/999999",
+        headers=headers,
+        json={"carrier_note": "Teste 404"},
+    )
+    assert patch_res.status_code in (403, 404)

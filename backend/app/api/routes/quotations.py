@@ -7,6 +7,7 @@ from sqlalchemy.orm import Session
 
 from app.api.deps import get_current_user, require_permission
 from app.db.session import get_db
+from app.models.master_data import Client
 from app.models.operations import Quotation
 from app.models.rbac import Role, User
 
@@ -34,16 +35,11 @@ class QuotationCreate(BaseModel):
 
 @router.get("", response_model=list[QuotationOut])
 def list_quotations(
-    current_user: User = Depends(get_current_user),
+    _current_user: User = Depends(get_current_user),
     _perm: User = Depends(require_permission("quotations:read")),
     db: Session = Depends(get_db),
 ):
     stmt = select(Quotation).order_by(Quotation.id.desc())
-    role = db.get(Role, current_user.role_id)
-    if role and role.code == "VENDEDOR":
-        if current_user.requester_id is None:
-            return []
-        stmt = stmt.where(Quotation.requester_id == current_user.requester_id)
     return list(db.scalars(stmt).all())
 
 
@@ -54,6 +50,12 @@ def create_quotation(
     _perm: User = Depends(require_permission("quotations:create")),
     db: Session = Depends(get_db),
 ):
+    if db.get(Client, body.client_id) is None:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Cliente não encontrado",
+        )
+
     role = db.get(Role, current_user.role_id)
     effective_requester_id = body.requester_id
 

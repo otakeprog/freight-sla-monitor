@@ -105,3 +105,51 @@ def test_create_quotation_with_permission():
     )
     assert res.status_code == 201
     assert res.json()["client_id"] == 1
+
+def test_vendor_can_list_all_quotations_for_shared_service():
+    db = SessionLocal()
+    try:
+        run_seed(db)
+    finally:
+        db.close()
+
+    login_res = client.post(
+        "/auth/login",
+        json={"email": "vendedor@freight.local", "password": "Vendedor@123"},
+    )
+    assert login_res.status_code == 200
+    token = login_res.json()["access_token"]
+
+    res = client.get(
+        "/quotations",
+        headers={"Authorization": f"Bearer {token}"},
+    )
+    assert res.status_code == 200
+    assert isinstance(res.json(), list)
+    assert len(res.json()) >= 1
+
+
+def test_create_quotation_returns_404_when_client_not_found():
+    db = SessionLocal()
+    try:
+        run_seed(db)
+    finally:
+        db.close()
+
+    login_res = client.post(
+        "/auth/login",
+        json={"email": "vendedor@freight.local", "password": "Vendedor@123"},
+    )
+    assert login_res.status_code == 200
+    token = login_res.json()["access_token"]
+
+    res = client.post(
+        "/quotations",
+        headers={"Authorization": f"Bearer {token}"},
+        json={
+            "code": f"26/{uuid4().hex[:6]}",
+            "client_id": 999999,
+            "payment_mode": "CIF",
+        },
+    )
+    assert res.status_code == 404
